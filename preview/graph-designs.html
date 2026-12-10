@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>《围城》人物关系图 · 设计候选</title>
+<style>
+  :root{
+    --paper:#F6F1E7; --paper2:#FBF7EE; --card:#FFFDF8; --ink:#1F1C18; --muted:#6B6257;
+    --faint:#A09484; --line:#E3DACB;
+    --kin:#B8860B; --love:#D4658A; --friend:#4A7FB5; --bad:#7E5FA3; --neutral:#9A8F80;
+    --W:430px;   /* 画布＝手机逻辑宽度，所见即所得 */
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+
+  header{position:sticky;top:0;z-index:30;background:rgba(246,241,231,.96);
+         backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--line);
+         padding:12px 16px 10px}
+  h1{margin:0;font-size:18px;letter-spacing:.3px}
+  h1 small{font-weight:400;color:var(--faint);font-size:11.5px;margin-left:6px;letter-spacing:0}
+  .tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:2px;
+        scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--muted);
+       border-radius:999px;padding:7px 13px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+  .tab.on{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:600}
+
+  .ctrls{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--muted)}
+  input[type=range]{flex:1;accent-color:#1F1C18;min-width:80px}
+  .cbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;
+        width:30px;height:30px;font-size:15px;line-height:1;cursor:pointer;flex:0 0 auto}
+  .cbtn:active{background:#EDE5D6}
+  .zlabel{font-variant-numeric:tabular-nums;min-width:38px;text-align:center;flex:0 0 auto}
+
+  main{padding:14px 0 70px}
+  .desc{font-size:12.5px;color:var(--muted);line-height:1.75;padding:0 16px;margin:0 0 12px}
+  .desc b{color:var(--ink)}
+  .cap{color:var(--faint)}
+  .viewport{width:var(--W);max-width:100%;margin:0 auto;overflow:hidden;
+            touch-action:none;position:relative;cursor:grab}
+  .viewport:active{cursor:grabbing}
+  .zoomer{transform-origin:0 0}
+  svg{display:block;width:var(--W);max-width:100%;height:auto;user-select:none}
+  .legend{width:var(--W);max-width:100%;margin:10px auto 0;padding:10px 16px 0;
+          border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:12px 16px;
+          font-size:11.5px;color:var(--muted)}
+  .lg{display:flex;align-items:center;gap:6px}
+  .sw{width:16px;height:3px;border-radius:2px}
+  .sw.dash{height:0;border-top:3px dashed var(--bad)}
+  .hint{width:var(--W);max-width:100%;margin:8px auto 0;padding:0 16px;
+        font-size:11px;color:var(--faint)}
+</style></head>
+<body>
+
+<header>
+  <h1>《围城》人物关系图<small id="meta"></small></h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="ctrls">
+    <span>读到</span>
+    <input id="ch" type="range" min="1" max="9" value="9">
+    <b id="chv" style="color:var(--ink)">9</b>
+    <span>章</span>
+    <span style="flex:1"></span>
+    <button class="cbtn" id="zo">−</button>
+    <span class="zlabel" id="zv">100%</span>
+    <button class="cbtn" id="zi">+</button>
+    <button class="cbtn" id="zr" title="复位" style="width:auto;padding:0 9px;font-size:12px">复位</button>
+  </div>
+</header>
+
+<main>
+  <p class="desc" id="desc"></p>
+  <div class="viewport" id="vp"><div class="zoomer" id="zoomer"></div></div>
+  <div id="th" style="width:var(--W);max-width:100%;margin:10px auto 0;padding:0 16px;font-size:12.5px;color:var(--ink);font-weight:600;min-height:18px"></div>
+  <div class="legend" id="legend"></div>
+  <div class="hint">双指捏合 / 滚轮缩放，拖动可平移。「复位」回到 100%。<b style="color:var(--muted)">点关系标签（如「夫妻」）会点亮对应的两个人。</b></div>
+  <div id="dbg" style="display:none;font-size:11px;color:#B03A2E;padding:6px 16px;font-family:monospace"></div>
+</main>
+
+<script>
+// ══════════════════════════════════════════════ 基础
+const KINDS = {
+  kin:{c:'var(--kin)', n:'亲属'}, love:{c:'var(--love)', n:'情感'},
+  friend:{c:'var(--friend)', n:'朋友'}, bad:{c:'var(--bad)', n:'不和'},
+  neutral:{c:'var(--neutral)', n:'往来'}
+};
+const KIND_LIST = ['kin','love','friend','bad','neutral'];
+const STAGE_NAME = {1:'归国船上',2:'家乡 · 岳家',3:'上海 · 苏家',4:'赴三闾大学',5:'三闾大学',6:'婚后 · 上海'};
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t,a={}) => { const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); return e; };
+const svgText = (t,a,txt) => { const e=el(t,a); e.textContent=txt; return e; };
+
+const W = 430;                          // 画布宽 = 手机逻辑宽度
+const Q = new URLSearchParams(location.search);
+let B = null;
+let chapter = Math.max(1, Math.min(9, +(Q.get('ch') || 9)));
+let design = Q.get('d') || 'lanes';
+let focusPair = null;                    // 点中的关系：{from,to}，只点亮这一对
+let EDGE_HITS = [];                      // 这一帧所有标签的命中框（含端点），供点击用
+
+const nameOf  = c => (c.names && c.names[0]) || c.id;
+const shortOf = c => c.short || nameOf(c);
+const phaseOf = (r,ch) => { const ps=r.phases.filter(p=>p.at<=ch); return ps.length?ps[ps.length-1]:null; };
+const deg = (id,ch) => B.relations.filter(r=>(r.from===id||r.to===id)&&phaseOf(r,ch)).length;
+const ctr = n => ({x:n.x+n.w/2, y:n.y+n.h/2});
+
+// 线端裁到框边，线就不插进方块
+function clipTo(from,to,r){
+  const dx=to.x-from.x, dy=to.y-from.y;
+  if(!dx && !dy) return {x:from.x,y:from.y};
+  const s = Math.min(dx ? (r.w/2)/Math.abs(dx) : 1e9, dy ? (r.h/2)/Math.abs(dy) : 1e9);
+  return {x:from.x+dx*s, y:from.y+dy*s};
+}
+
+/** 推挤重叠的框。用「矩形」分离而不是圆——圆的判定太保守，32 个人根本塞不进 430 宽。
+ *  pin 里的框钉住不动（主角要待在正中间），bounds 是允许活动的范围。 */
+function relax(nodes, iters=300, pad=6, pin=new Set(), pull=0.09, bounds=null){
+  nodes.forEach(n=>{ n.tx=n.x; n.ty=n.y; });
+  for(let k=0;k<iters;k++){
+    for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+      const a=nodes[i], b=nodes[j];
+      const ax=a.x+a.w/2, ay=a.y+a.h/2, bx=b.x+b.w/2, by=b.y+b.h/2;
+      const dx=bx-ax, dy=by-ay;
+      const ox=(a.w+b.w)/2 + pad - Math.abs(dx);
+      const oy=(a.h+b.h)/2 + pad - Math.abs(dy);
+      if(ox<=0 || oy<=0) continue;
+      const ka=pin.has(a)?0:1, kb=pin.has(b)?0:1, kk=ka+kb||1;
+      if(ox < oy){                       // 从重叠浅的那个方向推开，位移最小
+        const s=(dx>=0?1:-1)*ox/kk;
+        a.x-=s*ka; b.x+=s*kb;
+      } else {
+        const s=(dy>=0?1:-1)*oy/kk;
+        a.y-=s*ka; b.y+=s*kb;
+      }
+    }
+    nodes.forEach(n=>{
+      if(pin.has(n)) return;
+      n.x += (n.tx-n.x)*pull; n.y += (n.ty-n.y)*pull;
+      if(bounds){
+        n.x = Math.max(bounds.x0, Math.min(bounds.x1-n.w, n.x));
+        n.y = Math.max(bounds.y0, Math.min(bounds.y1-n.h, n.y));
+      }
+    });
+  }
+}
+
+/** 数一下还有几对框是叠着的——用来验收，别靠肉眼 */
+function overlapCount(nodes, shrink=5){
+  let n=0;
+  for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+    const a=nodes[i], b=nodes[j];
+    const ix = Math.min(a.x+a.w, b.x+b.w) - Math.max(a.x, b.x) - shrink*2;
+    const iy = Math.min(a.y+a.h, b.y+b.h) - Math.max(a.y, b.y) - shrink*2;
+    if(ix>0 && iy>0) n++;
+  }
+  return n;
+}
+
+
+// ══════════════════════════════════════════════ 连线 + 标签
+/** 标签要同时避开「人物框」和「已放的标签」，所以先把人物框塞进占位表。 */
+function drawEdges(g, nodes, ch, opt={}){
+  // 让所有对之间的中点尽量空出来：先把每段关系的标签位置定好，线和标签一起画，
+  // 标签的占位进 placed，后续标签就不会压上去
+  const placed = nodes.map(n => [n.x-2, n.y-2, n.x+n.w+2, n.y+n.h+2]);
+  if(opt.avoid) placed.push(...opt.avoid);
+  const hit = (x,y,w,h) => placed.some(p => !(x+w<p[0] || x>p[2] || y+h<p[1] || y>p[3]));
+  const byId = {}; nodes.forEach(n => byId[n.c.id] = n);
+  const focus = opt.focus || null;
+  const bandOf = opt.bandOf || null;
+  const near = new Set();
+  if(focus){
+    near.add(focus);
+    B.relations.forEach(r => { if(!byId[r.from] || !byId[r.to]) return;
+      if(phaseOf(r,ch) && r.from===focus) near.add(r.to);
+      if(phaseOf(r,ch) && r.to===focus)   near.add(r.from); });
+  }
+
+  // 同阶段内的关系先算，标签优先占位；跨阶段的线后画（默认压暗，不抢标签）
+  const rels = B.relations
+    .map(r => ({ r, p: phaseOf(r, ch) }))
+    .filter(x => x.p && byId[x.r.from] && byId[x.r.to])
+    .sort((x,y) => {
+      const isPair = rel => focusPair &&
+        ((rel.r.from===focusPair.from && rel.r.to===focusPair.to) ||
+         (rel.r.from===focusPair.to && rel.r.to===focusPair.from));
+      const px = isPair(x)?0:1, py = isPair(y)?0:1;   // 点中的那条抢第一
+      if(px !== py) return px - py;
+      const cx = bandOf && bandOf[x.r.from]!==bandOf[x.r.to] ? 1 : 0;
+      const cy = bandOf && bandOf[y.r.from]!==bandOf[y.r.to] ? 1 : 0;
+      return cx - cy;
+    });
+
+  rels.forEach(({r, p}) => {
+    const a = byId[r.from], b = byId[r.to];
+    const fp = focusPair;
+    const isPair = !!fp && ((r.from===fp.from && r.to===fp.to) || (r.from===fp.to && r.to===fp.from));
+    const lit = fp ? isPair : (focus ? (near.has(r.from) && near.has(r.to)) : true);
+    const strong = ['kin','love','bad','harm'].includes(p.kind);
+    // 跨阶段的长线默认压暗：不然整张图被穿堂线切碎
+    const cross = bandOf ? bandOf[r.from] !== bandOf[r.to] : false;
+    const ca = ctr(a), cb = ctr(b);
+    const A = clipTo(ca, cb, a), Bp = clipTo(cb, ca, b);
+    const same = Math.abs(ca.y - cb.y) < 1;
+
+    // 同排向上拱；跨排向两侧鼓，避免压住中间的框
+    let d;
+    if(same){
+      const mx = (A.x+Bp.x)/2;
+      d = `M${A.x},${A.y} Q${mx},${A.y-(opt.bulge||26)} ${Bp.x},${Bp.y}`;
+    } else {
+      const dir = ca.x <= cb.x ? -1 : 1;
+      const bl = (opt.bulgeL || 34);
+      d = `M${A.x},${A.y} C${A.x+bl*dir},${A.y+(Bp.y-A.y)*0.18} ${Bp.x+bl*dir},${Bp.y-(Bp.y-A.y)*0.18} ${Bp.x},${Bp.y}`;
+    }
+    const sw = isPair ? 2.6 : (lit ? (cross?.85:(strong?1.8:1.15)) : 0.8);
+    const op = isPair ? 1 : (!lit ? .10 : cross ? .16 : (strong?.92:.55));
+    g.appendChild(el('path', {d, fill:'none', stroke:KINDS[p.kind].c,
+      'stroke-width': sw, 'stroke-linecap':'round', opacity: op,
+      'stroke-dasharray': p.kind==='bad' ? '5 4' : 'none'}));
+
+    if(!opt.showLabels || !p.label) return;
+    if(fp ? false : !lit) return;                   // 点中一对后其余标签保留（压暗），方便再点
+    if(cross && !focus && !fp) return;              // 跨阶段的标签只在点人后出现
+    const dimL = fp && !isPair;
+    const w = p.label.length*11.5 + 16, h = 18;
+    // 候选位：沿连线取几个 t，再往「垂直于连线」的方向挪开——
+    // 挪多远要由人物框的半高算出来，否则标签永远顶着自己的框，一个也放不下。
+    const nx = -(cb.y-ca.y), ny = (cb.x-ca.x);
+    const nlen = Math.hypot(nx, ny) || 1;
+    const ux = nx/nlen, uy = ny/nlen;               // 单位法向量
+    const clear = Math.min(a.h, b.h)/2 + 17;        // 最低净空：框半高 + 17（贴框会看着像压住）
+    const gaps = [clear, clear+10, clear+20, clear+34];
+    const cands = [];
+    // 端点附近也试：跨阶段的长线中点常落在中间那张卡片的字堆里，只有靠两端才空
+    for(const t of [0.5, 0.24, 0.76, 0.34, 0.66, 0.12, 0.88]){
+      const px = ca.x + (cb.x-ca.x)*t, py = ca.y + (cb.y-ca.y)*t;
+      for(const g of gaps){
+        cands.push([px+ux*g, py+uy*g]);
+        cands.push([px-ux*g, py-uy*g]);
+      }
+      if(t <= 0.24 || t >= 0.76) cands.push([px, py]);   // 端点上下的空档
+    }
+    let done = false;
+    for(const [px, py] of cands){
+      const x0 = px-w/2, y0 = py-h/2;
+      if(x0 < 4 || x0+w > W-4) continue;
+      if(hit(x0,y0,w,h)) continue;
+      placed.push([x0,y0,x0+w,y0+h]);
+      if(isPair){                                    // 点中的标签：加同色光晕
+        g.appendChild(el('rect', {x:x0-3, y:y0-3, width:w+6, height:h+6, rx:11,
+          fill:KINDS[p.kind].c, opacity:.16}));
+      }
+      g.appendChild(el('rect', {x:x0, y:y0, width:w, height:h, rx:9, fill:'var(--paper2)',
+        opacity: dimL ? .28 : 1,
+        stroke: isPair ? KINDS[p.kind].c : 'var(--line)', 'stroke-width': isPair ? 1.6 : .8}));
+      g.appendChild(svgText('text', {x:px, y:py+4.2, 'text-anchor':'middle',
+        fill: isPair ? KINDS[p.kind].c : 'var(--muted)', 'font-size':11.5,
+        'font-weight': isPair ? 700 : 400, opacity: dimL ? .4 : 1,
+        'font-family':'inherit'}, p.label));
+      EDGE_HITS.push({x0:x0-6, y0:y0-6, x1:x0+w+6, y1:y0+h+6,
+        from:r.from, to:r.to, label:p.label, kind:p.kind});
+      done = true; break;
+    }
+  });
+}
+
+function drawNode(g, n, opt={}){
+  const c = n.c, fp = focusPair;
+  const inPair = fp && (c.id===fp.from || c.id===fp.to);
+  const on = opt.focus === c.id || inPair;
+  const dim = fp ? !inPair
+            : (opt.focus && opt.focus !== c.id && !(opt.near && opt.near.has(c.id)));
+  g.appendChild(el('rect', {x:n.x, y:n.y, width:n.w, height:n.h, rx:opt.rx ?? n.h/2,
+    fill: on ? 'var(--ink)' : 'var(--card)',
+    stroke: on ? 'var(--ink)' : 'var(--line)', 'stroke-width': inPair ? 2.6 : 1.3,
+    opacity: dim ? .32 : 1}));
+  g.appendChild(svgText('text', {x:n.x+n.w/2, y:n.y+n.h/2+5, 'text-anchor':'middle',
+    fill: on ? 'var(--paper)' : (dim ? '#BBB2A4' : 'var(--ink)'),
+    'font-size': opt.fontSize || 13.5, 'font-weight':600, 'font-family':'inherit'},
+    opt.full ? nameOf(c) : shortOf(c)));
+  if(opt.sub){
+    g.appendChild(svgText('text', {x:n.x+n.w/2, y:n.y+n.h+12, 'text-anchor':'middle',
+      fill:'var(--faint)', 'font-size':10, 'font-family':'inherit',
+      opacity: dim?.32:1}, opt.sub(c)));
+  }
+}
+
+// 关系网排序：从主角出发贪心扩散，让有关系的人挨在一起（时间轴不再用，保留给以后）
+function orderByConnectivity(chars, ch, hero='fang'){
+  const inSet = new Set(chars.map(c=>c.id));
+  const adj = {}; chars.forEach(c=>adj[c.id]=[]);
+  B.relations.forEach(r=>{ if(!phaseOf(r,ch)) return;
+    if(inSet.has(r.from) && inSet.has(r.to)){ adj[r.from].push(r.to); adj[r.to].push(r.from); }});
+  const out = [], seen = new Set();
+  const push = id => { if(id && inSet.has(id) && !seen.has(id)){ seen.add(id); out.push(id); } };
+  push(hero);
+  while(out.length < chars.length){
+    let best = null, bestScore = -1;
+    for(const c of chars){
+      if(seen.has(c.id)) continue;
+      const score = adj[c.id].filter(x=>seen.has(x)).length*100
+                  + deg(c.id,ch)*10 + adj[c.id].length;
+      if(score > bestScore){ bestScore = score; best = c.id; }
+    }
+    push(best);
+  }
+  const pos = {}; out.forEach((id,i)=>pos[id]=i);
+  return chars.slice().sort((a,b)=>pos[a.id]-pos[b.id]);
+}
+
+// ══════════════════════════════════════════════ ① 阶段泳道
+function paneLanes(){
+  const M=14, PH=13, PER=3, NH=42, GX=9, GY=40, HEAD=42;
+  const chars = B.characters.filter(c=>c.revealAt<=chapter);
+  EDGE_HITS = [];
+  const shells = [], all = [];
+  const bandOf = {}; chars.forEach(c => bandOf[c.id] = c.stage);
+  let y = 0;
+  [...B.stages].sort((a,b)=>a.index-b.index).forEach((st,si)=>{
+    const grp = chars.filter(c=>c.stage===st.index); if(!grp.length) return;
+    const rows = Math.ceil(grp.length/PER);
+    const h = HEAD + rows*NH + (rows-1)*GY + PH*2;
+    const nw = Math.min(112, (W - M*2 - PH*2 - (PER-1)*GX)/PER);
+    const sorted = grp.slice().sort((a,b)=>deg(b.id,chapter)-deg(a.id,chapter));
+    const nodes = [];
+    for(let r=0;r<rows;r++){
+      const row = sorted.slice(r*PER,(r+1)*PER), k = row.length;
+      const total = k*nw + (k-1)*GX, x0 = (W-total)/2;
+      row.forEach((c,i)=>{
+        const n = {c, x:x0+i*(nw+GX), y:y+HEAD+PH+r*(NH+GY), w:nw, h:NH};
+        nodes.push(n); all.push(n);
+      });
+    }
+    shells.push({st, y, h, alt:si%2===1, nodes});
+    y += h + 12;
+  });
+  const H = y + 6;
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`});
+  const gB=el('g'), gE=el('g'), gN=el('g'), gH=el('g');
+  svg.append(gB,gE,gN,gH);
+
+  shells.forEach(p=>{
+    gB.appendChild(el('rect', {x:M, y:p.y, width:W-M*2, height:p.h, rx:18,
+      fill:p.alt?'var(--paper2)':'var(--card)', stroke:'var(--line)', 'stroke-width':1}));
+    gH.appendChild(el('rect', {x:M+16, y:p.y+14, width:19, height:19, rx:6.5, fill:'var(--ink)'}));
+    gH.appendChild(svgText('text', {x:M+25.5, y:p.y+28, 'text-anchor':'middle', fill:'var(--paper)',
+      'font-size':11, 'font-weight':700, 'font-family':'inherit'}, p.st.index));
+    gH.appendChild(svgText('text', {x:M+43, y:p.y+28.5, fill:'var(--ink)', 'font-size':14,
+      'font-weight':700, 'font-family':'inherit'}, p.st.title));
+    gH.appendChild(svgText('text', {x:W-M-16, y:p.y+28.5, 'text-anchor':'end', fill:'var(--faint)',
+      'font-size':11, 'font-family':'inherit'}, p.st.sub));
+  });
+  const avoid = shells.map(p => [M+14, p.y+10, W-M-14, p.y+34]);   // 阶段标题所在的一条带
+  drawEdges(gE, all, chapter, {showLabels:true, bulge:24, bulgeL:30, bandOf, avoid});
+  all.forEach(n=>drawNode(gN, n, {fontSize:13.5}));
+  return {svg, H};
+}
+
+// ══════════════════════════════════════════════ ② 章节时间轴
+function paneTimeline(){
+  const M=14, left=84, right=140, topH=58, rowH=25, gapStage=18;
+  // 必须按阶段排，阶段名才对得上；阶段内再按连接度排，弧线更短
+  const chars = B.characters.filter(c=>c.revealAt<=chapter).slice()
+    .sort((a,b)=> a.stage-b.stage || deg(b.id,chapter)-deg(a.id,chapter));
+  const xOf = ch => left + (ch-1)*(W-left-right)/8;
+  const rows = []; let yy = topH, lastStage = null, stageTops = {};
+  chars.forEach(c=>{
+    if(c.stage !== lastStage){ if(lastStage!==null) yy += gapStage;
+      lastStage = c.stage; stageTops[c.stage] = yy - 9; }
+    rows.push({c, y: yy + rowH/2}); yy += rowH;
+  });
+  const H = yy + 26;
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`});
+  const gG=el('g'), gR=el('g'), gE=el('g'), gT=el('g');
+  svg.append(gG,gR,gE,gT);
+  const rowOf = {}; rows.forEach(r=>rowOf[r.c.id]=r.y);
+
+  Object.keys(stageTops).forEach(s=>{
+    const y = stageTops[s];
+    gG.appendChild(svgText('text', {x:M+2, y:y+12, fill:'var(--ink)', 'font-size':12.5,
+      'font-weight':700, 'font-family':'inherit'}, `${s} ${STAGE_NAME[s]||''}`));
+  });
+  for(let ch=1; ch<=9; ch++){
+    const x = xOf(ch), cur = ch===chapter;
+    gR.appendChild(el('line', {x1:x, y1:topH-26, x2:x, y2:H-24,
+      stroke: cur?'var(--ink)':'var(--line)', 'stroke-width':cur?1.6:1, opacity:cur?1:.75}));
+    gR.appendChild(svgText('text', {x, y:topH-34, 'text-anchor':'middle',
+      fill:cur?'var(--ink)':'var(--faint)', 'font-size':11.5,
+      'font-weight':cur?700:400, 'font-family':'inherit'}, ch));
+  }
+  rows.forEach(({c,y})=>{
+    const on = deg(c.id, chapter) > 0;
+    gT.appendChild(svgText('text', {x:left-12, y:y+4.5, 'text-anchor':'end',
+      fill:on?'var(--ink)':'var(--faint)', 'font-size':12, 'font-weight':on?600:400,
+      'font-family':'inherit'}, nameOf(c)));
+    gR.appendChild(el('line', {x1:xOf(c.revealAt), y1:y, x2:xOf(9), y2:y,
+      stroke:'var(--line)', 'stroke-width':on?1.1:.6, opacity:on?1:.45}));
+    gR.appendChild(el('circle', {cx:xOf(c.revealAt), cy:y, r:2.6,
+      fill:on?'var(--ink)':'var(--faint)', opacity:on?1:.45}));
+  });
+
+  // 弧：同一章节、同一对行只画一道；太多就只留强关系
+  const seen = new Set(); const placed = [];
+  const hit = (x0,y0,w,h)=>placed.some(p=>!(x0+w<p[0]||x0>p[2]||y0+h<p[1]||y0>p[3]));
+  const arcs = B.relations.map(r=>{
+    if(rowOf[r.from]==null || rowOf[r.to]==null) return null;
+    const p = phaseOf(r, chapter); if(!p) return null;
+    const at = Math.min(r.phases[0].at, chapter);
+    return {r, p, at, x:xOf(at), y1:rowOf[r.from], y2:rowOf[r.to],
+            strong:['kin','love','bad','harm'].includes(p.kind)};
+  }).filter(Boolean).sort((a,b)=> (b.strong?1:0)-(a.strong?1:0));
+
+  const labelTop = [];   // 右侧标签阶梯，避免叠
+  arcs.forEach(a => {
+    const key = `${a.at}|${[a.r.from,a.r.to].sort().join('-')}`;
+    if(seen.has(key)) return; seen.add(key);
+    // 太密的章节只画强关系
+    if(!a.strong && arcs.filter(o=>o.at===a.at).length > 9 && a.r.from!=='fang' && a.r.to!=='fang') return;
+    const span = Math.abs(a.y2-a.y1);
+    const bl = Math.min(30 + span*0.34, 150);
+    const d = `M${a.x},${a.y1} C${a.x+bl},${a.y1} ${a.x+bl},${a.y2} ${a.x},${a.y2}`;
+    gE.appendChild(el('path', {d, fill:'none', stroke:KINDS[a.p.kind].c,
+      'stroke-width':a.strong?1.7:1.05, opacity:a.strong?.85:.45, 'stroke-linecap':'round'}));
+    if(!a.p.label) return;
+    // 全部贴到右边一列，颜色点标示归属
+    const w = a.p.label.length*11 + 12, h = 16;
+    let my = (a.y1+a.y2)/2;
+    while(labelTop.some(t => Math.abs(t-my) < h+1.5)) my += h+2;
+    labelTop.push(my);
+    const mx = W - M - w - 8;
+    if(my > H - 30) return;
+    gE.appendChild(el('rect', {x:mx, y:my-h/2, width:w, height:h, rx:8, fill:'var(--paper2)',
+      stroke:'var(--line)', 'stroke-width':.8}));
+    gE.appendChild(el('circle', {cx:mx+7, cy:my, r:2.6, fill:KINDS[a.p.kind].c}));
+    gE.appendChild(svgText('text', {x:mx+13, y:my+3.8, fill:'var(--muted)', 'font-size':10.5,
+      'font-family':'inherit'}, a.p.label));
+  });
+  return {svg, H};
+}
+
+// ══════════════════════════════════════════════ ③ 力导向网
+function paneForce(){
+  const heroKey = 'fang';
+  const H = Math.round(W * 1.62), M = 18;
+  const chars = B.characters.filter(c=>c.revealAt<=chapter);
+  const idx = {}; chars.forEach((c,i)=>idx[c.id]=i);
+  const nodes = chars.map((c,i)=>{
+    const a = i*2.399, r = 90 + (i%6)*18;
+    return {c, x: W/2 + r*Math.cos(a), y: H/2 + r*Math.sin(a)};
+  });
+  const edges = B.relations.map(r=>({r,p:phaseOf(r,chapter)}))
+    .filter(e=>e.p && idx[e.r.from]!=null && idx[e.r.to]!=null);
+  // 主角居中，再按阶段给一点引力，同阶段的人自然靠在一起
+  const heroI = idx[heroKey];
+  const sc = {}; [...new Set(chars.map(c=>c.stage))].forEach((s,k)=>{
+    const a = k*1.05 - 1.2; sc[s] = {x: W/2+120*Math.cos(a), y: H/2+120*Math.sin(a)};
+  });
+  const K = 40;
+  for(let it=0; it<800; it++){
+    const cool = 1 - it/800;
+    const fx = new Array(nodes.length).fill(0), fy = new Array(nodes.length).fill(0);
+    for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+      let dx = nodes[j].x-nodes[i].x, dy = nodes[j].y-nodes[i].y;
+      let d2 = dx*dx+dy*dy || .01, d = Math.sqrt(d2);
+      const f = K*K/d2 * (d<46 ? (46/d)*2.2 : 1);      // 硬核碰撞：不再叠框
+      fx[i]-=dx/d*f; fy[i]-=dy/d*f; fx[j]+=dx/d*f; fy[j]+=dy/d*f;
+    }
+    edges.forEach(e=>{
+      const i=idx[e.r.from], j=idx[e.r.to];
+      const dx=nodes[j].x-nodes[i].x, dy=nodes[j].y-nodes[i].y;
+      const d=Math.hypot(dx,dy)||.01, f=(d-72)*0.016*(e.p.kind==='kin'?1.8:1);
+      fx[i]+=dx/d*f; fy[i]+=dy/d*f; fx[j]-=dx/d*f; fy[j]-=dy/d*f;
+    });
+    nodes.forEach((n,i)=>{
+      const s = sc[n.c.stage];
+      fx[i]+=(s.x-n.x)*0.006; fy[i]+=(s.y-n.y)*0.006;
+      const hx = heroI!=null ? nodes[heroI].x : W/2, hy = heroI!=null ? nodes[heroI].y : H/2;
+      fx[i]+=(W/2-n.x)*0.0022; fy[i]+=(H/2-n.y)*0.0022;
+      if(heroI!=null && i===heroI){ fx[i]+=(W/2-n.x)*0.02; fy[i]+=(H/2-n.y)*0.02; }
+    });
+    nodes.forEach((n,i)=>{
+      n.x += Math.max(-14,Math.min(14,fx[i]))*cool*1.9;
+      n.y += Math.max(-14,Math.min(14,fy[i]))*cool*1.9;
+    });
+  }
+  // 先非等比铺满画布（框尺寸不变），再推挤去叠，最后把主角摆到正中——顺序反了就会一直叠
+  const nw=96, nh=34;
+  let laid = nodes.map(n=>({c:n.c, w:nw, h:nh, x:n.x-nw/2, y:n.y-nh/2}));
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  laid.forEach(n=>{ x0=Math.min(x0,n.x); y0=Math.min(y0,n.y);
+                    x1=Math.max(x1,n.x+n.w); y1=Math.max(y1,n.y+n.h); });
+  const sx=(W-2*M)/(x1-x0||1), sy=(H-2*M)/(y1-y0||1);
+  laid = laid.map(n=>({...n, x:M+(n.x-x0)*sx, y:M+(n.y-y0)*sy}));
+  const heroBox = laid.find(n=>n.c.id===heroKey);
+  const pinned = new Set([heroBox]);
+  relax(laid, 400, 9, pinned, 0.05, {x0:M, y0:M, x1:W-M, y1:H-M});
+  // 整体平移，让主角落在正中；平移不会造成新重叠
+  const dxc = (W-heroBox.w)/2 - heroBox.x, dyc = (H-heroBox.h)/2 - heroBox.y;
+  laid.forEach(n=>{ n.x+=dxc; n.y+=dyc;
+    n.x=Math.max(M,Math.min(W-M-n.w,n.x)); n.y=Math.max(M,Math.min(H-M-n.h,n.y)); });
+  // 夹回边界后可能又蹭到一起，再来一次只分离、不回弹的收尾
+  relax(laid, 140, 9, new Set(), 0, {x0:M, y0:M, x1:W-M, y1:H-M});
+
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`,
+    style:'background:radial-gradient(circle at 50% 48%,#FFFDF8 0%,#F6F1E7 70%)'});
+  const gE=el('g'), gN=el('g'); svg.append(gE,gN);
+  svg.dataset.overlap = overlapCount(laid);
+  drawEdges(gE, laid, chapter, {showLabels:false, bulge:20, bulgeL:24});
+  laid.forEach(n=>drawNode(gN, n, {fontSize:12.5, rx:13}));
+  return {svg, H};
+}
+
+// ══════════════════════════════════════════════ ④ 角色圈子（主角卡 + 圈子卡，人名下写他与主角的关系）
+function paneCluster(){
+  const heroKey = 'fang', M = 14, GAP = 10, PH = 10;
+  const HEAD = 30, CHIP_H = 42, CHIP_GAP = 9, HERO_H = 54;
+  const chars = B.characters.filter(c=>c.revealAt<=chapter);
+  const heroC = B.characters.find(c=>c.id===heroKey);
+  const others = chars.filter(c=>c.id!==heroKey);
+
+  // 他和主角之间的关系（写在名字下面那行）
+  const relToHero = id => {
+    const r = B.relations.find(r => phaseOf(r,chapter) &&
+      ((r.from===heroKey && r.to===id) || (r.to===heroKey && r.from===id)));
+    return r ? phaseOf(r,chapter) : null;
+  };
+
+  const groups = [];
+  [...B.stages].sort((a,b)=>a.index-b.index).forEach(st=>{
+    const g = others.filter(c=>c.stage===st.index);
+    if(g.length) groups.push({st, chars:g});
+  });
+  // 和主角连得多的圈子排前面（靠主角近）
+  const strength = g => g.chars.filter(c=>relToHero(c.id)).length*2
+                      + g.chars.reduce((s,c)=>s+deg(c.id,chapter),0)/10;
+  groups.sort((a,b)=>strength(b)-strength(a) || b.chars.length-a.chars.length);
+
+  const chipW = (W - M*2 - PH*2 - CHIP_GAP)/2;
+  let y = M;
+  const heroBox = {c:heroC, x:M, y, w:W-M*2, h:HERO_H}; y += HERO_H + GAP;
+  const cards = [];
+  groups.forEach(g=>{
+    const rows = Math.ceil(g.chars.length/2);
+    const h = HEAD + rows*CHIP_H + (rows-1)*CHIP_GAP + PH*2;
+    cards.push({g, x:M, y, w:W-M*2, h});
+    y += h + GAP;
+  });
+  const H = y + M;
+
+  const boxes = [];
+  const boxOf = {};
+  cards.forEach(card=>{
+    const sorted = card.g.chars.slice().sort((a,b)=>
+      (relToHero(b.id)?1:0)-(relToHero(a.id)?1:0) || deg(b.id,chapter)-deg(a.id,chapter));
+    sorted.forEach((c,i)=>{
+      const b = {c, x: card.x+PH + (i%2)*(chipW+CHIP_GAP),
+                    y: card.y+HEAD+PH + Math.floor(i/2)*(CHIP_H+CHIP_GAP),
+                    w:chipW, h:CHIP_H};
+      boxes.push(b); boxOf[c.id] = b;
+    });
+  });
+  const heroHalo = {x:heroBox.x, y:heroBox.y, w:heroBox.w, h:heroBox.h};
+
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`});
+  const gB=el('g'), gE=el('g'), gN=el('g'), gH=el('g');
+  svg.append(gB,gE,gN,gH);
+
+  // 底：主角卡 + 圈子卡
+  gB.appendChild(el('rect', {x:heroBox.x, y:heroBox.y, width:heroBox.w, height:heroBox.h,
+    rx:16, fill:'var(--ink)'}));
+  gB.appendChild(svgText('text', {x:heroBox.x+18, y:heroBox.y+24, fill:'var(--paper)',
+    'font-size':15, 'font-weight':700, 'font-family':'inherit'}, nameOf(heroC)));
+  gB.appendChild(svgText('text', {x:heroBox.x+18, y:heroBox.y+41, fill:'#B9B0A0',
+    'font-size':10.5, 'font-family':'inherit'}, `${heroC.tag||''} · 与 ${boxes.filter(b=>relToHero(b.c.id)).length} 人有关系`));
+  gB.appendChild(svgText('text', {x:heroBox.x+heroBox.w-18, y:heroBox.y+32, 'text-anchor':'end',
+    fill:'#6E655A', 'font-size':11, 'font-family':'inherit'}, '主角'));
+  cards.forEach((card,ci)=>{
+    gB.appendChild(el('rect', {x:card.x, y:card.y, width:card.w, height:card.h, rx:18,
+      fill: ci%2 ? 'var(--paper2)' : 'var(--card)', stroke:'var(--line)', 'stroke-width':1}));
+    gH.appendChild(el('rect', {x:card.x+PH+2, y:card.y+13, width:18, height:18, rx:6,
+      fill:'var(--ink)'}));
+    gH.appendChild(svgText('text', {x:card.x+PH+11, y:card.y+26.5, 'text-anchor':'middle',
+      fill:'var(--paper)', 'font-size':10.5, 'font-weight':700, 'font-family':'inherit'},
+      card.g.st.index));
+    gH.appendChild(svgText('text', {x:card.x+PH+27, y:card.y+27, fill:'var(--ink)',
+      'font-size':13.5, 'font-weight':700, 'font-family':'inherit'}, card.g.st.title));
+    gH.appendChild(svgText('text', {x:card.x+card.w-PH-4, y:card.y+27, 'text-anchor':'end',
+      fill:'var(--faint)', 'font-size':10.5, 'font-family':'inherit'},
+      `${card.g.st.sub} · ${card.g.chars.length} 人`));
+  });
+
+  // 线：先画，被卡片挡住，就像从卡片底下穿过去
+  const heroTop = {x: heroBox.x+heroBox.w/2, y: heroBox.y+heroBox.h};
+  B.relations.forEach(r=>{
+    const p = phaseOf(r, chapter); if(!p) return;
+    const a = byIdBox(boxOf, heroBox, r.from), b = byIdBox(boxOf, heroBox, r.to);
+    if(!a || !b || a===b) return;
+    const strong = ['kin','love','bad','harm'].includes(p.kind);
+    const ca = {x:a.x+a.w/2, y:a.y+a.h/2}, cb = {x:b.x+b.w/2, y:b.y+b.h/2};
+    const which = a===heroBox ? heroTop : (b===heroBox ? heroTop : null);
+    const A = which && a===heroBox ? which : clipTo(ca, cb, a);
+    const Bp = which && b===heroBox ? which : clipTo(cb, ca, b);
+    gE.appendChild(el('path', {d:`M${A.x},${A.y} L${Bp.x},${Bp.y}`, fill:'none',
+      stroke:KINDS[p.kind].c, 'stroke-width': strong?1.5:1,
+      opacity: strong?.22:.11}));
+  });
+
+  // 人物：名字 + 他和主角的关系
+  boxes.forEach(b=>{
+    const c = b.c, rel = relToHero(c.id);
+    gN.appendChild(el('rect', {x:b.x-3, y:b.y-3, width:b.w+6, height:b.h+6, rx:14,
+      fill:'var(--paper)'}));                                   // 纸色光晕，线从底下过
+    gN.appendChild(el('rect', {x:b.x, y:b.y, width:b.w, height:b.h, rx:12,
+      fill:'var(--card)', stroke:'var(--line)', 'stroke-width':1.2}));
+    gN.appendChild(svgText('text', {x:b.x+b.w/2, y:b.y+19, 'text-anchor':'middle',
+      fill:'var(--ink)', 'font-size':13.5, 'font-weight':600, 'font-family':'inherit'}, shortOf(c)));
+    if(rel){
+      gN.appendChild(el('circle', {cx:b.x+13, cy:b.y+29, r:2.6, fill:KINDS[rel.kind].c}));
+      gN.appendChild(svgText('text', {x:b.x+b.w/2+4, y:b.y+32.5, 'text-anchor':'middle',
+        fill:'var(--muted)', 'font-size':10.5, 'font-family':'inherit'},
+        `${rel.label} · 与主角`));
+    } else {
+      gN.appendChild(svgText('text', {x:b.x+b.w/2, y:b.y+32.5, 'text-anchor':'middle',
+        fill:'var(--faint)', 'font-size':10.5, 'font-family':'inherit'},
+        `${deg(c.id,chapter)} 条关系`));
+    }
+  });
+
+  svg.dataset.overlap = overlapCount(boxes.concat([heroHalo]));
+  return {svg, H};
+}
+function byIdBox(boxOf, heroBox, id){ return id===heroBox.c.id ? heroBox : boxOf[id]; }
+
+// ══════════════════════════════════════════════ 方案表
+const DESIGNS = [
+  {id:'lanes', name:'① 阶段泳道', render:paneLanes,
+   desc:'<b>最稳，建议做默认。</b>按 6 个人生阶段分卡片，人物按关系多少排列。线裁到框边、标签自动避让，不会压住名字。<br><span class="cap">优点：不漏人不叠字，一眼看清「读到第几章该认识谁」。缺点：像信息图，不像"网"。</span>'},
+  {id:'timeline', name:'② 章节时间轴', render:paneTimeline,
+   desc:'<b>最能体现"关系随剧情演变"。</b>纵轴人物、横轴第 1–9 章，每条关系在它出现的章节向右鼓一道弧，弧顶写当时的关系。拖动上面滑块，能看着弧一条条长出来。<br><span class="cap">优点：把"时间线"这个卖点画出来。缺点：人多了纵向长。</span>'},
+  {id:'force', name:'③ 力导向网', render:paneForce,
+   desc:'<b>最好看，最像"人物关系网"。</b>按连接强弱自动聚团，主角自然落在中间，同阶段的靠在一起。<br><span class="cap">优点：有美术感，适合分享。缺点：位置不固定，每次生成略有差别。</span>'},
+  {id:'cluster', name:'④ 角色圈子', render:paneCluster,
+   desc:'<b>按"和谁有关"分组，最贴近悬浮窗的场景。</b>主角一张卡，其余人按人生阶段分成圈子，每个人名字下面直接写他和主角的关系。<br><span class="cap">优点：手机上不挤，一眼看完"这一章他和谁有关系、什么关系"。缺点：不是网状的，弱关系不画线。</span>'},
+];
+
+// ══════════════════════════════════════════════ 缩放
+const vp = document.getElementById('vp'), zoomer = document.getElementById('zoomer');
+let z = {s:1, x:0, y:0};
+function applyZoom(){
+  zoomer.style.transform = `translate(${z.x}px,${z.y}px) scale(${z.s})`;
+  document.getElementById('zv').textContent = Math.round(z.s*100)+'%';
+}
+function zoomAt(factor, cx, cy){
+  const ns = Math.max(.35, Math.min(3, z.s*factor));
+  const k = ns/z.s;
+  z.x = cx - (cx - z.x)*k;
+  z.y = cy - (cy - z.y)*k;
+  z.s = ns; applyZoom();
+}
+function resetZoom(){ z = {s:1,x:0,y:0}; applyZoom(); }
+document.getElementById('zi').onclick = ()=>zoomAt(1.25, vp.clientWidth/2, vp.clientHeight/2);
+document.getElementById('zo').onclick = ()=>zoomAt(1/1.25, vp.clientWidth/2, vp.clientHeight/2);
+document.getElementById('zr').onclick = resetZoom;
+
+(function bindGestures(){
+  let pts = {}, last = null, moved = false;
+  const dist = () => { const v = Object.values(pts);
+    return v.length < 2 ? 0 : Math.hypot(v[0].x-v[1].x, v[0].y-v[1].y); };
+  vp.addEventListener('pointerdown', e=>{ vp.setPointerCapture(e.pointerId);
+    pts[e.pointerId] = {x:e.clientX, y:e.clientY}; moved = false; });
+  vp.addEventListener('pointermove', e=>{
+    if(!(e.pointerId in pts)) return;
+    const prev = pts[e.pointerId];
+    pts[e.pointerId] = {x:e.clientX, y:e.clientY};
+    if(Object.keys(pts).length >= 2){
+      const v = Object.values(pts);
+      const d = Math.hypot(v[0].x-v[1].x, v[0].y-v[1].y);
+      const mid = {x:(v[0].x+v[1].x)/2 - vp.getBoundingClientRect().left,
+                   y:(v[0].y+v[1].y)/2 - vp.getBoundingClientRect().top};
+      if(last) zoomAt(d/last, mid.x, mid.y);
+      last = d; moved = true;
+    } else if(last === null){
+      if(prev){ z.x += e.clientX-prev.x; z.y += e.clientY-prev.y; applyZoom(); }
+      moved = true;
+    }
+  });
+  const up = e=>{
+    delete pts[e.pointerId]; last = null;
+    // 没移动 = 点了一下：命中标签就点亮这对关系，点空白取消
+    if(!moved && design==='lanes') hitTestLabel(e);
+  };
+  vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+  vp.addEventListener('wheel', e=>{ e.preventDefault();
+    const r = vp.getBoundingClientRect();
+    zoomAt(e.deltaY < 0 ? 1.12 : 1/1.12, e.clientX-r.left, e.clientY-r.top); }, {passive:false});
+})();
+
+/** 把屏幕坐标换算到 svg 逻辑坐标（渲染时按 1/zoom 缩放、又平移过） */
+function hitTestLabel(e){
+  const svg = zoomer.querySelector('svg'); if(!svg) return;
+  const r = svg.getBoundingClientRect();
+  if(!r.width) return;
+  const k = W / r.width;                       // 屏幕宽 → 逻辑宽
+  const x = (e.clientX - r.left) * k;
+  const y = (e.clientY - r.top) * k;
+  const hit = EDGE_HITS.find(b => x>=b.x0 && x<=b.x1 && y>=b.y0 && y<=b.y1);
+  if(!hit){ if(focusPair){ focusPair=null; setHint(''); render(); } return; }
+  focusPair = (focusPair && focusPair.from===hit.from && focusPair.to===hit.to)
+    ? null : {from:hit.from, to:hit.to, label:hit.label};
+  setHint(focusPair
+    ? `${hit.label}：${nameOf(B.characters.find(c=>c.id===hit.from))} × ${nameOf(B.characters.find(c=>c.id===hit.to))}`
+    : '');
+  render();
+}
+
+function setHint(t){
+  const el2 = document.getElementById('th');
+  if(el2) el2.textContent = t;
+}
+
+// ══════════════════════════════════════════════ 渲染
+const chars_count = () => B.characters.filter(c=>c.revealAt<=chapter).length;
+
+function render(){
+  const d = DESIGNS.find(x=>x.id===design) || DESIGNS[0];
+  document.getElementById('desc').innerHTML = d.desc;
+  const {svg, H} = d.render();
+  zoomer.innerHTML = '';
+  zoomer.appendChild(svg);
+  resetZoom();
+
+  const lg = document.getElementById('legend'); lg.innerHTML = '';
+  KIND_LIST.forEach(k=>{
+    const w = document.createElement('div'); w.className='lg';
+    const s = document.createElement('span');
+    s.className = 'sw' + (k==='bad'?' dash':''); s.style.background = KINDS[k].c;
+    w.append(s, document.createTextNode(KINDS[k].n)); lg.appendChild(w);
+  });
+  const info = document.createElement('div'); info.className='lg';
+  info.textContent = `第${chapter}章：${chars_count()} 人 / ${B.relations.filter(r=>phaseOf(r,chapter)).length} 条关系`;
+  lg.appendChild(info);
+  document.getElementById('chv').textContent = chapter;
+  const bb = svg.getBoundingClientRect();
+  const dbg = document.getElementById('dbg');
+  dbg.style.display = Q.get('dbg') ? 'block' : 'none';
+  dbg.textContent =
+    `viewport=${vp.clientWidth}x${vp.clientHeight} svg=${Math.round(bb.width)}x${Math.round(bb.height)} left=${Math.round(bb.left)} overlap=${svg.dataset.overlap ?? '-'}`;
+  document.getElementById('meta').textContent =
+    `${B.characters.length} 人 · ${B.relations.length} 条关系 · 6 阶段`;
+}
+
+function boot(){
+  const tabs = document.getElementById('tabs');
+  DESIGNS.forEach(d=>{
+    const b = document.createElement('button');
+    b.className = 'tab' + (d.id===design?' on':''); b.textContent = d.name;
+    b.onclick = ()=>{ design=d.id;
+      document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x===b)); render(); };
+    tabs.appendChild(b);
+  });
+  document.getElementById('ch').oninput = e => { chapter = +e.target.value; focusPair=null; setHint(''); render(); };
+  document.getElementById('ch').value = chapter;
+  document.getElementById('tabs').addEventListener('click', ()=>{ focusPair=null; setHint(''); }, true);
+  // 调试：?pair=from,to 强制点亮一对关系（用来截图核对）
+  const pr = Q.get('pair');
+  if(pr && pr.includes(',')){
+    const [f,t] = pr.split(',');
+    const rel = B.relations.find(r=>(r.from===f&&r.to===t)||(r.from===t&&r.to===f));
+    const p = rel && phaseOf(rel, chapter);
+    if(p){ focusPair = {from:f, to:t, label:p.label};
+      setHint(`${p.label}：${nameOf(B.characters.find(c=>c.id===f))} × ${nameOf(B.characters.find(c=>c.id===t))}`); }
+  }
+  render();
+}
+
+fetch('./weicheng.json').then(r=>{ if(!r.ok) throw 0; return r.json(); })
+  .catch(()=>fetch('../android/app/src/main/assets/weicheng.json').then(r=>r.json()))
+  .then(j=>{ B=j; boot(); })
+  .catch(e=>{ document.getElementById('desc').textContent = '数据加载失败：'+e; });
+</script>
+</body></html>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">读书伴侣</string>
+    <string name="acc_desc">点一下悬浮球，看见这一页里出现过的人物和他们之间的关系。只读取当前屏幕的文字，不联网，不上传。</string>
+</resources>

@@ -1,0 +1,13 @@
+{
+ "books": [
+  {
+   "id": "weicheng",
+   "version": 3,
+   "file": "weicheng-v3.szr.txt",
+   "sha256": "557ea9160ae2a6c906b3aa1e6606d562b48624275107280a732df3a66521f515",
+   "bytes": 9037,
+   "updatedAt": "2026-12-09",
+   "notes": "补充 4 条关系（高松年×韩学愈、汪处厚×方鸿渐、赵辛楣×李梅亭、方鸿渐×张吉民）"
+  }
+ ]
+}

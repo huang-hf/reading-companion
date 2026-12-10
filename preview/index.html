@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1b1b">
+<title>围城 · 人物关系悬浮窗 · 交互设计稿</title>
+<style>
+  :root{
+    --paper:#f6f1e7; --paper2:#faf7f0; --ink:#2b2720; --ink2:#3a352c;
+    --dim:#9a927f; --dim2:#7d7666; --line:rgba(0,0,0,.06);
+    --gold:#d69a00; --gold-bg:rgba(214,154,0,.13);
+    --blue:#4a8fe7; --blue-bg:rgba(74,143,231,.16);
+    --warn:#b4652a; --warn-bg:rgba(180,101,42,.11);
+    --ok:#2f8f5b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#121212;color:#e8e4da;overflow:hidden}
+
+  #app{height:100%;display:grid;grid-template-columns:186px 1fr 300px;gap:0}
+
+  /* ===== 左侧导航 ===== */
+  #nav{background:#191919;border-right:1px solid #262626;padding:18px 0;overflow-y:auto}
+  #nav .logo{padding:0 17px 16px;font-size:13px;font-weight:700;letter-spacing:.5px;color:#f0ece2}
+  #nav .logo small{display:block;font-weight:400;font-size:10px;color:#6f6a60;margin-top:4px;letter-spacing:1px}
+  .navgroup{padding:10px 17px 4px;font-size:9px;color:#5e5a52;letter-spacing:1.4px}
+  .navitem{display:flex;gap:9px;align-items:baseline;padding:8px 17px;font-size:12px;color:#a9a49a;cursor:pointer;border-left:2px solid transparent}
+  .navitem:hover{background:#202020;color:#ded9cd}
+  .navitem.on{background:#242424;color:#fff;border-left-color:var(--gold)}
+  .navitem .n{font-size:9px;color:#6b665d;font-variant-numeric:tabular-nums}
+  .navitem.on .n{color:var(--gold)}
+
+  /* ===== 中间画布 ===== */
+  #stage{display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;
+         background:radial-gradient(circle at 50% 30%,#232323,#0d0d0d 70%)}
+
+  #phone{
+    position:relative;width:390px;height:844px;max-height:100%;
+    background:var(--paper);border-radius:42px;overflow:hidden;
+    box-shadow:0 40px 90px rgba(0,0,0,.7),0 0 0 11px #1b1b1b,0 0 0 13px #383838;
+  }
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--paper)}
+  .screen.on{display:flex}
+
+  /* ===== 右侧说明 ===== */
+  #notes{background:#191919;border-left:1px solid #262626;padding:22px 20px;overflow-y:auto}
+  #notes h4{margin:0 0 4px;font-size:15px;color:#fff;letter-spacing:.3px}
+  #notes .tag{display:inline-block;font-size:9px;padding:2px 7px;border-radius:20px;background:#2a2a2a;color:#9a948a;margin-bottom:16px;letter-spacing:.6px}
+  #notes .sec{margin-bottom:18px}
+  #notes .sec b{display:block;font-size:10px;color:var(--gold);letter-spacing:1.2px;margin-bottom:7px}
+  #notes .sec p{margin:0;font-size:12px;line-height:1.75;color:#a8a399}
+  #notes .sec ul{margin:0;padding-left:15px;font-size:12px;line-height:1.8;color:#a8a399}
+  #notes .sec li{margin-bottom:3px}
+  #notes code{background:#262626;color:#d8b25e;padding:1px 5px;border-radius:4px;font-size:11px}
+
+  /* ===== 通用手机内样式 ===== */
+  .topbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:13px 20px 6px;font-size:13px;color:var(--dim)}
+  .topbar .t{font-weight:600;color:#4a4335}
+  .body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+  .reader{padding:6px 26px 130px}
+  .chapbar{display:flex;align-items:center;gap:9px;padding:8px 0 17px;border-bottom:1px solid var(--line);margin-bottom:19px;cursor:pointer}
+  .chapbar:active{opacity:.6}
+  .chap{font-size:19px;font-weight:700;color:var(--ink);letter-spacing:.5px}
+  .chapmeta{font-size:10px;color:var(--dim);background:rgba(0,0,0,.045);padding:2px 7px;border-radius:20px}
+  .chapmeta.warn{color:var(--warn);background:var(--warn-bg)}
+
+  .text{font-size:19px;line-height:1.95;color:var(--ink);white-space:pre-wrap;word-break:break-word;text-align:justify;letter-spacing:.4px}
+  .progress{margin-top:26px;font-size:11px;color:#a09884;text-align:center}
+
+  .name{position:relative;border-radius:3px;transition:background .18s,box-shadow .18s}
+  .scanned .name{background:rgba(255,196,61,.36);box-shadow:0 1px 0 rgba(214,148,0,.85);cursor:pointer;transition-delay:calc(var(--i,0)*65ms)}
+  .name:active{background:rgba(255,176,0,.6)!important}
+  .name.owner{background:var(--blue-bg)!important;box-shadow:0 1px 0 rgba(35,105,210,.75)!important}
+
+  /* 悬浮球 */
+  .ball{position:absolute;right:18px;bottom:98px;width:54px;height:54px;border-radius:50%;
+    background:linear-gradient(150deg,#3b3630,#1f1c18);
+    box-shadow:0 6px 20px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.14);
+    display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--paper);z-index:40;
+    transition:transform .12s;cursor:pointer;user-select:none}
+  .ball:active{transform:scale(.9)}
+  .ball.busy{animation:pulse .85s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(.87)}}
+
+  /* 底部人物条 */
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.975);
+    backdrop-filter:blur(20px);border-radius:22px 22px 0 0;box-shadow:0 -8px 34px rgba(0,0,0,.16);
+    padding:10px 18px calc(20px + env(safe-area-inset-bottom));z-index:50;
+    transform:translateY(110%);transition:transform .3s cubic-bezier(.22,.9,.28,1)}
+  .sheet.up{transform:translateY(0)}
+  .grab{width:38px;height:4px;border-radius:4px;background:#d8d2c4;margin:0 auto 11px}
+  .hint{font-size:11px;color:var(--dim);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .hint b{color:var(--warn)}
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{padding:9px 15px;border-radius:20px;background:#f2ede2;border:1px solid var(--line);
+    font-size:15px;color:var(--ink);display:flex;align-items:center;gap:6px;transition:transform .1s;cursor:pointer}
+  .chip:active{transform:scale(.95);background:#e9e2d2}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+
+  /* 卡片 */
+  .cardWrap{position:absolute;inset:0;background:rgba(20,18,14,.28);backdrop-filter:blur(2px);
+    opacity:0;pointer-events:none;transition:opacity .22s;z-index:60;display:flex;align-items:flex-end}
+  .cardWrap.on{opacity:1;pointer-events:auto}
+  .card{width:100%;max-height:82%;overflow-y:auto;background:#fffdf9;border-radius:24px 24px 0 0;
+    padding:22px 22px calc(26px + env(safe-area-inset-bottom));transform:translateY(30px);
+    transition:transform .26s cubic-bezier(.22,.9,.28,1)}
+  .cardWrap.on .card{transform:translateY(0)}
+  .cardTop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .cardName{font-size:23px;font-weight:700;color:#201d17;letter-spacing:.5px}
+  .cardRole{display:inline-block;font-size:11px;color:#8a6b1f;background:var(--gold-bg);padding:3px 9px;border-radius:20px;margin-top:7px}
+  .cardClose{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.055);
+    color:#6b6455;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer}
+  .cardAlias{margin-top:12px;font-size:12px;color:var(--dim2)}
+  .cardAlias span{background:#f2ede2;padding:2px 8px;border-radius:4px;margin-right:6px;display:inline-block}
+  .cardDesc{margin-top:15px;font-size:15px;line-height:1.75;color:var(--ink2);padding:14px 15px;
+    background:var(--paper2);border-radius:12px;border-left:3px solid #e0c07a}
+  .sect{margin-top:21px;font-size:11px;color:var(--dim);letter-spacing:1px}
+  .rel{display:flex;align-items:center;gap:10px;padding:13px 4px;border-bottom:1px solid rgba(0,0,0,.055);font-size:15px}
+  .rel:last-child{border-bottom:none}
+  .rel .arw{color:#c3b89f;font-size:13px;width:14px}
+  .rel .who{font-weight:600;color:#201d17;cursor:pointer}
+  .rel .who:active{color:var(--warn)}
+  .rel .type{margin-left:auto;font-size:12px;color:#8a6b1f;background:var(--gold-bg);padding:3px 9px;border-radius:20px;white-space:nowrap}
+  .relNote{font-size:12px;color:#8f8876;margin:-8px 0 10px 24px;line-height:1.6}
+
+  /* 引导 */
+  .ob{padding:54px 26px 26px;display:flex;flex-direction:column;height:100%}
+  .ob .big{font-size:27px;font-weight:700;color:var(--ink);line-height:1.35;letter-spacing:.5px}
+  .ob .big em{font-style:normal;color:var(--warn)}
+  .ob .sub{margin-top:14px;font-size:13px;line-height:1.8;color:var(--dim2)}
+  .perm{margin-top:28px;display:flex;flex-direction:column;gap:12px}
+  .permItem{display:flex;gap:13px;align-items:flex-start;padding:15px;background:#fffdf9;border-radius:14px;border:1px solid var(--line)}
+  .permItem .ic{width:34px;height:34px;flex:0 0 auto;border-radius:10px;background:var(--gold-bg);
+    display:flex;align-items:center;justify-content:center;font-size:16px}
+  .permItem .tx b{display:block;font-size:14px;color:var(--ink);margin-bottom:4px}
+  .permItem .tx span{font-size:11px;color:var(--dim);line-height:1.6}
+  .permItem .st{margin-left:auto;font-size:10px;color:var(--dim);flex:0 0 auto;padding-top:3px}
+  .permItem .st.on{color:var(--ok)}
+  .ob .spacer{flex:1}
+  .btn{width:100%;padding:15px;border-radius:14px;background:var(--ink);color:var(--paper);
+    font-size:15px;font-weight:600;text-align:center;border:none;letter-spacing:.5px;cursor:pointer}
+  .btn:active{opacity:.85}
+  .btn.ghost{background:transparent;color:var(--dim2);font-weight:400;font-size:12px;padding:12px;margin-top:8px}
+
+  /* 书架 */
+  .shelf{padding:8px 20px 100px}
+  .shelfTitle{font-size:22px;font-weight:700;color:var(--ink);padding:14px 0 4px;letter-spacing:.5px}
+  .shelfSub{font-size:11px;color:var(--dim);margin-bottom:20px}
+  .book{display:flex;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+  .book:last-child{border-bottom:none}
+  .cover{width:52px;height:72px;border-radius:5px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:700;color:#fff;letter-spacing:0;padding:4px;text-align:center;line-height:1.25;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+  .c1{background:linear-gradient(140deg,#7a5c34,#3d2d18)}
+  .c2{background:linear-gradient(140deg,#2f5d6b,#17333a)}
+  .c3{background:linear-gradient(140deg,#6b3f3f,#3a1f1f)}
+  .c4{background:linear-gradient(140deg,#4a4a6b,#232338)}
+  .bookInfo{flex:1;min-width:0;padding-top:3px}
+  .bookInfo .bn{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:5px}
+  .bookInfo .ba{font-size:11px;color:var(--dim);margin-bottom:8px}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:3px 8px;border-radius:20px}
+  .badge.ready{background:rgba(47,143,91,.12);color:var(--ok)}
+  .badge.miss{background:rgba(0,0,0,.05);color:var(--dim)}
+  .bookInfo .meta{font-size:10px;color:#b3ab98;margin-top:7px}
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;
+    background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:30}
+  .tabbar .tb{flex:1;text-align:center;font-size:10px;color:var(--dim)}
+  .tabbar .tb.on{color:var(--ink);font-weight:600}
+  .tabbar .tb .ti{display:block;font-size:17px;margin-bottom:2px}
+
+  /* 扫描中 */
+  .scanOverlay{position:absolute;inset:0;background:rgba(20,18,14,.62);backdrop-filter:blur(3px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;color:#fff}
+  .scanOverlay.on{opacity:1;pointer-events:auto}
+  .scanner{width:190px;height:190px;border-radius:16px;position:relative;overflow:hidden;
+    border:1.5px solid rgba(255,255,255,.35)}
+  .scanner .line{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#ffd166,transparent);
+    box-shadow:0 0 14px #ffd166;animation:sweep 1.15s linear infinite}
+  @keyframes sweep{0%{top:-2px}100%{top:100%}}
+  .scanner .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:26px 26px}
+  .scanOverlay .msg{margin-top:22px;font-size:14px;letter-spacing:.5px}
+  .scanOverlay .sub{margin-top:7px;font-size:11px;color:rgba(255,255,255,.55)}
+
+  /* 失败 */
+  .failBox{margin:auto 26px;text-align:center;padding-bottom:40px}
+  .failBox .ic{font-size:40px;margin-bottom:16px;opacity:.55}
+  .failBox b{display:block;font-size:17px;color:var(--ink);margin-bottom:9px}
+  .failBox p{font-size:12px;line-height:1.8;color:var(--dim2);margin:0 0 20px}
+  .failTip{text-align:left;background:#fffdf9;border-radius:14px;padding:15px 17px;border:1px solid var(--line)}
+  .failTip div{font-size:12px;color:var(--dim2);line-height:1.9;padding-left:16px;position:relative}
+  .failTip div::before{content:"·";position:absolute;left:4px;color:var(--gold)}
+
+  /* 图谱 */
+  .graphWrap{padding:6px 16px 24px}
+  .gpills{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  .gpill{padding:6px 13px;border-radius:20px;background:#f2ede2;font-size:12px;color:var(--dim2);cursor:pointer;border:1px solid transparent}
+  .gpill.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .glegend{display:flex;gap:11px;flex-wrap:wrap;font-size:9.5px;color:var(--dim);margin:2px 0 10px}
+  .glegend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:4px}
+  .graphScroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+    margin:0 -16px;padding:0 16px 2px;scrollbar-width:none;
+    display:flex;align-items:flex-start;justify-content:center}
+  .graphScroll::-webkit-scrollbar{display:none}
+  svg.graph{display:block;touch-action:pan-x pan-y}
+  .gnode{cursor:pointer}
+  .gnode rect{transition:stroke .15s,fill .15s}
+  .gnode:active rect{stroke:var(--gold);fill:#fffdf9}
+  .graphTip{font-size:10px;color:var(--dim);text-align:center;margin-top:8px;line-height:1.7}
+
+  /* 数据包 */
+  .pack{padding:8px 22px 26px}
+  .packHead{display:flex;gap:15px;margin:16px 0 22px}
+  .packHead .cover{width:66px;height:92px}
+  .packHead .pn{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:6px}
+  .packHead .pa{font-size:11px;color:var(--dim);line-height:1.7}
+  .statGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:20px}
+  .stat{background:#fffdf9;border:1px solid var(--line);border-radius:12px;padding:13px 10px;text-align:center}
+  .stat b{display:block;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .stat span{font-size:10px;color:var(--dim)}
+  .packRow{display:flex;justify-content:space-between;font-size:12px;padding:11px 2px;border-bottom:1px solid var(--line);color:var(--dim2)}
+  .packRow span:last-child{color:var(--dim)}
+
+  /* 章节选择 */
+  .picker{position:absolute;inset:0;background:rgba(20,18,14,.3);opacity:0;pointer-events:none;transition:opacity .2s;z-index:70;
+    display:flex;align-items:center;justify-content:center;padding:30px}
+  .picker.on{opacity:1;pointer-events:auto}
+  .pickerBox{width:100%;max-height:70%;overflow-y:auto;background:#fffdf9;border-radius:20px;padding:22px;transform:scale(.94);transition:transform .2s}
+  .picker.on .pickerBox{transform:scale(1)}
+  .pickerBox h3{margin:0 0 6px;font-size:16px;color:#201d17}
+  .pickerBox p{margin:0 0 16px;font-size:11px;color:var(--dim);line-height:1.65}
+  .chlist{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .chitem{padding:13px 0;text-align:center;border-radius:12px;background:#f2ede2;font-size:14px;color:var(--ink2);border:1px solid transparent;cursor:pointer}
+  .chitem:active{background:#e9e2d2}
+  .chitem.active{background:var(--ink);color:var(--paper)}
+
+  /* 顶部黄条 */
+  .warnBar{position:absolute;left:12px;right:12px;top:52px;z-index:45;background:#fdf4e3;
+    border:1px solid rgba(180,101,42,.28);border-radius:12px;padding:10px 13px;
+    font-size:11px;color:var(--warn);display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.07)}
+  .warnBar .act{margin-left:auto;font-weight:700;text-decoration:underline;cursor:pointer;flex:0 0 auto}
+
+  .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:90}
+  .flash.on{animation:fl .45s ease-out}
+  @keyframes fl{0%{opacity:0}18%{opacity:.8}100%{opacity:0}}
+
+  .toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(30,27,22,.9);
+    color:var(--paper);padding:12px 20px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:95;white-space:nowrap}
+  .toast.on{opacity:1}
+
+  .noteFoot{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:9px;color:rgba(0,0,0,.22);pointer-events:none;z-index:1}
+
+  /* ===== 移动端：只显示手机 + 底部导航 ===== */
+  @media (max-width:980px){
+    #app{grid-template-columns:1fr}
+    #nav{position:fixed;left:0;right:0;bottom:0;top:auto;height:58px;display:flex;align-items:center;
+      gap:0;padding:0 6px;overflow-x:auto;overflow-y:hidden;border-right:none;border-top:1px solid #262626;z-index:999;
+      -webkit-overflow-scrolling:touch;scrollbar-width:none}
+    #nav::-webkit-scrollbar{display:none}
+    #nav .logo,#nav .navgroup{display:none}
+    .navitem{flex:0 0 auto;padding:8px 11px;border-left:none;border-bottom:2px solid transparent;
+      font-size:10px;white-space:nowrap;flex-direction:column;gap:2px;align-items:center}
+    .navitem.on{border-left:none;border-bottom-color:var(--gold);background:#242424}
+    #notes{display:none}
+    #stage{padding:0;height:calc(100vh - 58px);height:calc(100dvh - 58px)}
+    #phone{width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none;padding-bottom:0}
+    .screen{padding-bottom:0}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <aside id="nav">
+    <div class="logo">围城 · 人物关系<small>INTERACTION SPEC v0.2</small></div>
+
+    <div class="navgroup">首次使用</div>
+    <div class="navitem" data-s="onboarding"><span class="n">01</span>权限引导</div>
+    <div class="navitem" data-s="shelf"><span class="n">02</span>书架 · 选书</div>
+
+    <div class="navgroup">核心循环</div>
+    <div class="navitem" data-s="reading"><span class="n">03</span>阅读中</div>
+    <div class="navitem" data-s="scanning"><span class="n">04</span>扫描中</div>
+    <div class="navitem" data-s="result"><span class="n">05</span>识别结果</div>
+    <div class="navitem" data-s="card"><span class="n">06</span>人物卡片</div>
+    <div class="navitem" data-s="graph"><span class="n">07</span>关系图谱</div>
+
+    <div class="navgroup">降级与异常</div>
+    <div class="navitem" data-s="chapfail"><span class="n">08</span>章节识别失败</div>
+    <div class="navitem" data-s="scanfail"><span class="n">09</span>扫描失败</div>
+    <div class="navitem" data-s="pack"><span class="n">10</span>数据包管理</div>
+  </aside>
+
+  <main id="stage">
+    <div id="phone">
+
+      <!-- ===== 01 权限引导 ===== -->
+      <section class="screen" id="s-onboarding">
+        <div class="ob">
+          <div class="big">读长篇小说，<br>再也不用<em>往回翻</em>找人。</div>
+          <div class="sub">点一下悬浮球，本页出现的人物和他们之间的关系就出来了。只显示你已经读到的部分，不剧透。</div>
+
+          <div class="perm">
+            <div class="permItem">
+              <div class="ic">◉</div>
+              <div class="tx"><b>显示在其他应用上层</b><span>让悬浮球能浮在微信读书上面</span></div>
+              <div class="st on">已开启</div>
+            </div>
+            <div class="permItem">
+              <div class="ic">▤</div>
+              <div class="tx"><b>无障碍服务</b><span>用来截取当前页面。只在本机处理，不联网、不上传</span></div>
+              <div class="st">未开启 ›</div>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+          <button class="btn">开始使用</button>
+          <button class="btn ghost">先看看它能做什么</button>
+        </div>
+      </section>
+
+      <!-- ===== 02 书架 ===== -->
+      <section class="screen" id="s-shelf">
+        <div class="topbar"><span>‹</span><span class="t">书架</span><span>⋯</span></div>
+        <div class="body">
+          <div class="shelf">
+            <div class="shelfTitle">在读</div>
+            <div class="shelfSub">数据已就绪的书，点开直接读</div>
+
+            <div class="book">
+              <div class="cover c1">围城</div>
+              <div class="bookInfo">
+                <div class="bn">围城</div>
+                <div class="ba">钱钟书</div>
+                <span class="badge ready">● 人物数据已就绪</span>
+                <div class="meta">9 章 · 18 人 · 24 条关系 · 8 分钟前更新</div>
+              </div>
+            </div>
+
+            <div class="book" style="margin-top:14px">
+              <div class="cover c4">罪与罚</div>
+              <div class="bookInfo">
+                <div class="bn">罪与罚</div>
+                <div class="ba">陀思妥耶夫斯基 · 朱海观 译</div>
+                <span class="badge ready">● 人物数据已就绪</span>
+                <div class="meta">41 章 · 47 人 · 63 条关系</div>
+              </div>
+            </div>
+
+            <div class="shelfTitle" style="margin-top:28px">还没有数据</div>
+            <div class="shelfSub">下载一次，之后完全离线</div>
+
+            <div class="book">
+              <div class="cover c2">百年孤独</div>
+              <div class="bookInfo">
+                <div class="bn">百年孤独</div>
+                <div class="ba">加西亚·马尔克斯</div>
+                <span class="badge miss">○ 未获取人物数据</span>
+                <div class="meta">同名人物极多，建议先获取</div>
+              </div>
+            </div>
+
+            <div class="book">
+              <div class="cover c3">活着</div>
+              <div class="bookInfo">
+                <div class="bn">活着</div>
+                <div class="ba">余华</div>
+                <span class="badge miss">○ 未获取人物数据</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tb on"><span class="ti">▤</span>书架</div>
+          <div class="tb"><span class="ti">⤓</span>数据包</div>
+          <div class="tb"><span class="ti">⚙</span>设置</div>
+        </div>
+      </section>
+
+      <!-- ===== 03 阅读中 ===== -->
+      <section class="screen" id="s-reading">
+        <div class="topbar"><span>‹ 书架</span><span class="t">围城</span><span>⋯</span></div>
+        <div class="body reader" id="reader1">
+          <div class="chapbar" data-open-picker>
+            <div class="chap" id="chLabel1">第一章</div>
+            <div class="chapmeta" id="chMeta1">自动识别</div>
+          </div>
+          <div class="text" id="text1"></div>
+          <div class="progress" id="prog1"></div>
+        </div>
+        <div class="ball">☰</div>
+        <div class="noteFoot">正文为仿写示例，非原文</div>
+      </section>
+
+      <!-- ===== 04 扫描中 ===== -->
+      <section class="screen" id="s-scanning">
+        <div class="topbar"><span>‹ 书架</span><span class="t">围城</span><span>⋯</span></div>
+        <div class="body reader">
+          <div class="chapbar"><div class="chap">第一章</div><div class="chapmeta">自动识别</div></div>
+          <div class="text" id="text2"></div>
+        </div>
+        <div class="scanOverlay on">
+          <div class="scanner"><div class="grid"></div><div class="line"></div></div>
+          <div class="msg">正在识别本页…</div>
+          <div class="sub">离线 OCR · 约 1 秒</div>
+        </div>
+      </section>
+
+      <!-- ===== 05 识别结果 ===== -->
+      <section class="screen" id="s-result">
+        <div class="topbar"><span>‹ 书架</span><span class="t">围城</span><span>⋯</span></div>
+        <div class="body reader" id="reader3">
+          <div class="chapbar" data-open-picker>
+            <div class="chap" id="chLabel3">第一章</div>
+            <div class="chapmeta" id="chMeta3">自动识别</div>
+          </div>
+          <div class="text" id="text3"></div>
+          <div class="progress" id="prog3"></div>
+        </div>
+        <div class="ball">☰</div>
+        <div class="sheet up" id="sheet3">
+          <div class="grab"></div>
+          <div class="hint" id="hint3"></div>
+          <div class="chips" id="chips3"></div>
+        </div>
+        <div class="noteFoot">正文为仿写示例，非原文</div>
+      </section>
+
+      <!-- ===== 06 人物卡片 ===== -->
+      <section class="screen" id="s-card">
+        <div class="topbar"><span>‹ 书架</span><span class="t">围城</span><span>⋯</span></div>
+        <div class="body reader">
+          <div class="chapbar"><div class="chap">第一章</div><div class="chapmeta">自动识别</div></div>
+          <div class="text" id="text4"></div>
+        </div>
+        <div class="ball" style="opacity:.35">☰</div>
+        <div class="cardWrap on" id="cardWrap6">
+          <div class="card" id="card6"></div>
+        </div>
+      </section>
+
+      <!-- ===== 07 关系图谱 ===== -->
+      <section class="screen" id="s-graph">
+        <div class="topbar"><span>‹ 返回</span><span class="t">人物关系</span><span>⋯</span></div>
+        <div class="body">
+          <div class="graphWrap">
+            <div class="gpills" id="gpills"></div>
+            <div class="glegend">
+              <span><i style="background:#c8901a"></i>亲属</span>
+              <span><i style="background:#d96b8a"></i>情感</span>
+              <span><i style="background:#4a8fe7"></i>朋友</span>
+              <span><i style="background:repeating-linear-gradient(90deg,#9b6bb5 0 3px,transparent 3px 6px)"></i>不和</span>
+              <span><i style="background:#b0a892"></i>同行</span>
+            </div>
+            <div class="graphScroll" id="gscroll">
+              <svg class="graph" id="graphSvg" viewBox="0 0 560 480"></svg>
+            </div>
+            <div class="graphTip" id="graphTip">线中间写的是关系 · 名字下面一行是他的处境<br>左右滑动看全图 · 点人物跳卡片</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 08 章节识别失败 ===== -->
+      <section class="screen" id="s-chapfail">
+        <div class="topbar"><span>‹ 书架</span><span class="t">围城</span><span>⋯</span></div>
+        <div class="warnBar" data-open-picker>
+          <span>⚠</span>
+          <span>没认出你在第几章，正按<b>第一章</b>显示</span>
+          <span class="act">选择章节</span>
+        </div>
+        <div class="body reader" style="padding-top:52px">
+          <div class="chapbar" data-open-picker>
+            <div class="chap">第一章</div>
+            <div class="chapmeta warn">未识别 · 点击选择</div>
+          </div>
+          <div class="text" id="text5"></div>
+        </div>
+        <div class="ball">☰</div>
+        <div class="sheet up">
+          <div class="grab"></div>
+          <div class="hint" id="hint5"></div>
+          <div class="chips" id="chips5"></div>
+        </div>
+      </section>
+
+      <!-- ===== 09 扫描失败 ===== -->
+      <section class="screen" id="s-scanfail">
+        <div class="topbar"><span>‹ 书架</span><span class="t">围城</span><span>⋯</span></div>
+        <div class="body reader" style="opacity:.45">
+          <div class="chapbar"><div class="chap">第一章</div><div class="chapmeta">自动识别</div></div>
+          <div class="text" id="text6"></div>
+        </div>
+        <div class="ball">☰</div>
+        <div class="cardWrap on">
+          <div class="card">
+            <div class="failBox" style="padding-bottom:0">
+              <div class="ic">◌</div>
+              <b>这一页没能识别出文字</b>
+              <p>可能的原因有三个，按顺序检查一下：</p>
+              <div class="failTip">
+                <div>这一页有版权保护，系统禁止截屏（部分付费章节会这样）</div>
+                <div>屏幕太暗，或者开着护眼/深色滤镜</div>
+                <div>字体是手写体、竖排、或者图片扫描版</div>
+              </div>
+              <div style="display:flex;gap:9px;margin-top:20px">
+                <button class="btn" style="flex:1;font-size:14px;padding:13px">再试一次</button>
+                <button class="btn" style="flex:1;font-size:14px;padding:13px;background:#f2ede2;color:var(--ink2)">手动选人</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 10 数据包 ===== -->
+      <section class="screen" id="s-pack">
+        <div class="topbar"><span>‹ 返回</span><span class="t">人物数据</span><span>⋯</span></div>
+        <div class="body">
+          <div class="pack">
+            <div class="packHead">
+              <div class="cover c1">围城</div>
+              <div>
+                <div class="pn">围城</div>
+                <div class="pa">钱钟书<br>人民文学出版社 · 2019</div>
+                <span class="badge ready" style="margin-top:9px">● 已就绪</span>
+              </div>
+            </div>
+
+            <div class="statGrid">
+              <div class="stat"><b>9</b><span>章</span></div>
+              <div class="stat"><b>18</b><span>人物</span></div>
+              <div class="stat"><b>24</b><span>条关系</span></div>
+            </div>
+
+            <div class="packRow"><span>数据版本</span><span>2026.12.09</span></div>
+            <div class="packRow"><span>收录章节</span><span>全书 9 章</span></div>
+            <div class="packRow"><span>别名归并</span><span>已人工校对</span></div>
+            <div class="packRow"><span>文件大小</span><span>42 KB</span></div>
+            <div class="packRow"><span>数据来源</span><span>社区共建 #1042</span></div>
+
+            <button class="btn" style="margin-top:24px">检查更新</button>
+            <div style="font-size:10px;color:var(--dim);text-align:center;margin-top:14px;line-height:1.8">
+              数据只存本机，不上传你的阅读记录
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 章节选择器（浮在所有页面之上） -->
+      <div class="picker" id="picker">
+        <div class="pickerBox">
+          <h3>你在第几章？</h3>
+          <p>顶部章节名没认出来。选一次，这本书之后会记住。</p>
+          <div class="chlist" id="chlist"></div>
+        </div>
+      </div>
+
+      <div class="flash" id="flash"></div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </main>
+
+  <aside id="notes"></aside>
+</div>
+
+<script>
+/* =========================================================
+   数据：围城。每条信息带 revealAt（读者第一次知道它的章节）
+   ========================================================= */
+const BOOK = {
+  title:"围城", author:"钱钟书",
+  chapters:[
+    { index:1, title:"第一章", pct:"第 1 页 / 共 12 页 · 3%",
+      text:`船到西贡的前一夜，甲板上还有人在说话。
+
+苏小姐把扇子一收，说这海上的风难得这样好。方鸿渐靠着栏杆，只看见鲍小姐从舱口出来，头发被风吹得散乱，走过他身边时，那股香水味压过了海水的咸。
+
+苏小姐看在眼里，没有作声，只把扇子在手心里轻轻敲了两下。` },
+    { index:3, title:"第三章", pct:"第 34 页 / 共 12 页 · 28%",
+      text:`苏家的客厅里坐满了人。
+
+赵辛楣一进门就高声谈笑，眼睛却只找苏文纨。唐晓芙坐在窗边翻一本杂志，等方鸿渐说话了，她才抬起头来看他一眼。
+
+苏文纨把茶递过去，说辛楣你来得正好。褚慎明在旁边讲他的哲学，没有人接话。` },
+    { index:5, title:"第五章", pct:"第 96 页 / 共 12 页 · 54%",
+      text:`汽车在雨里抛了锚。
+
+李梅亭抱紧他那口箱子，顾尔谦在旁边一声接一声地叹气。孙柔嘉缩在座位角落里，脸色发白。
+
+方鸿渐把自己的外套脱下来给她，赵辛楣在车外跟司机争价钱，声音越过雨声传进来。` },
+    { index:9, title:"第九章", pct:"第 268 页 / 共 12 页 · 96%",
+      text:`孙柔嘉把碗一推，说你这人就是这样，什么都不肯说清楚。
+
+方鸿渐靠在门框上，没有回嘴。里屋传来姑母的一声咳嗽。
+
+窗外的弄堂里有人在叫卖，声音拖得很长，一声一声地淡下去。` }
+  ],
+  characters:{
+    fang:{names:["方鸿渐","鸿渐"],revealAt:1,role:"主角",tag:"假文凭归国，优柔",
+      summary:"留学归国的青年，克莱登大学的文凭是买来的。嘴利心软，凡事犹豫，最怕把话说清楚。",
+      byChapter:[
+        {at:1,text:"从法国坐船回国，手里那张文凭是花钱买的。"},
+        {at:5,text:"应聘三闾大学，一路颠簸，被人从教授降成了副教授。"},
+        {at:9,text:"与孙柔嘉结婚，婚后争吵不断，最后她走了。"}]},
+    bao:{names:["鲍小姐"],revealAt:1,role:"船上相识",tag:"船上的短暂情人",
+      summary:"同船回国的女子，已有婚约。与方鸿渐在船上有一段短暂的往来，上岸即散。"},
+    su:{names:["苏文纨","苏小姐","文纨"],revealAt:1,role:"留法女博士",tag:"骄傲，要体面",
+      summary:"出身好、学历高，骄傲而讲究体面。对方鸿渐有意，被回避后转而嫁给了曹元朗。"},
+    tang:{names:["唐晓芙","晓芙"],revealAt:3,role:"苏文纨的表妹",tag:"方鸿渐喜欢的人",
+      summary:"年轻、直率。方鸿渐真心喜欢的人。苏文纨因嫉妒从中作梗，两人最终分手。"},
+    zhao:{names:["赵辛楣","辛楣"],revealAt:3,role:"方鸿渐的挚友",tag:"情敌转成挚友",
+      summary:"留美归来，起初是方鸿渐的情敌，后来成了他最好的朋友。为人爽利，爱管闲事。"},
+    chu:{names:["褚慎明"],revealAt:3,role:"苏家圈子里的哲学家",tag:"爱讲高论的客人",
+      summary:"喜欢在聚会上发表高论，常说些没人接得住的话。"},
+    li:{names:["李梅亭"],revealAt:5,role:"同赴三闾大学的教授",tag:"精于算计，带一箱药",
+      summary:"精于算计，随身带一箱药，路上处处占先。为人吝啬而自得。"},
+    gu:{names:["顾尔谦"],revealAt:5,role:"同赴三闾大学的教授",tag:"一路奉承，遇事叹气",
+      summary:"一路奉承，见谁都笑，遇事只叹气。"},
+    sun:{names:["孙柔嘉","柔嘉"],revealAt:5,role:"方鸿渐的妻子",tag:"柔弱其表，有主见",
+      summary:"初见时柔弱顺从，实则心思细密、极有主见。与方鸿渐结婚后争执渐多。"}
+  },
+  relations:[
+    {from:"fang",to:"bao",type:"船上的短暂往来",label:"露水情人",kind:"love",revealAt:1,note:"同船数日，上岸即断，两人都没有再提。"},
+    {from:"su",to:"fang",type:"有意，被回避",label:"单恋",kind:"love",revealAt:1,note:"苏文纨步步暗示，方鸿渐一味装糊涂。"},
+    {from:"su",to:"tang",type:"表姐妹",label:"表姐妹",kind:"kin",revealAt:3,note:"苏文纨把表妹带进自己的圈子，后来正因为这层关系拆散了方鸿渐和唐晓芙。"},
+    {from:"fang",to:"tang",type:"真心喜欢",label:"相恋",kind:"love",revealAt:3,note:"全书里方鸿渐唯一一次动了真感情。"},
+    {from:"zhao",to:"su",type:"单恋多年",label:"苦追多年",kind:"love",revealAt:3,note:"赵辛楣追苏文纨追了很多年，始终没成。"},
+    {from:"zhao",to:"fang",type:"情敌 → 挚友",label:"情敌→挚友",kind:"friend",revealAt:3,note:"起初因为苏文纨彼此看不顺眼，后来一起去了三闾大学，成了最靠得住的朋友。"},
+    {from:"chu",to:"su",type:"追求者之一",label:"追求",kind:"love",revealAt:3,note:""},
+    {from:"fang",to:"li",type:"同行，互相看不上",label:"同行·不和",kind:"bad",revealAt:5,note:"一路同车同船，方鸿渐嫌他算计，他嫌方鸿渐没用。"},
+    {from:"fang",to:"gu",type:"同行",label:"同行",kind:"neutral",revealAt:5,note:""},
+    {from:"fang",to:"sun",type:"同事 → 夫妻",label:"同事→夫妻",kind:"kin",revealAt:5,note:"在三闾大学相识，回上海后结婚。婚后争吵不断，最后孙柔嘉离家。"},
+    {from:"sun",to:"li",type:"同行，被照顾",label:"同行",kind:"neutral",revealAt:5,note:""}
+  ]
+};
+
+const KIND_COLOR = { kin:"#c8901a", love:"#d96b8a", friend:"#4a8fe7", bad:"#9b6bb5", neutral:"#b0a892" };
+
+/* =========================================================
+   状态
+   ========================================================= */
+const state = { screen:"onboarding", chapter:1, auto:true, scanned:false, graphChapter:1 };
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* =========================================================
+   匹配：最长优先 + 不重叠（安卓版可直接复用）
+   ========================================================= */
+function findMatches(text, dict){
+  const cands = [];
+  for (const {id, names} of dict){
+    for (const n of names){
+      let i = 0;
+      while ((i = text.indexOf(n, i)) !== -1){
+        cands.push({ start:i, end:i+n.length, id, name:n });
+        i += 1;
+      }
+    }
+  }
+  cands.sort((a,b) => (b.end-b.start)-(a.end-a.start) || a.start-b.start);
+  const taken = [];
+  for (const c of cands){
+    if (!taken.some(t => c.start < t.end && c.end > t.start)) taken.push(c);
+  }
+  return taken.sort((a,b) => a.start-b.start);
+}
+function visibleDict(ch){
+  return Object.entries(BOOK.characters)
+    .filter(([,c]) => c.revealAt <= ch)
+    .map(([id,c]) => ({ id, names:c.names }));
+}
+function chapterOf(ch){ return BOOK.chapters.find(c => c.index === ch) || BOOK.chapters[0]; }
+
+function buildText(ch, scanned, onNameClick){
+  const chapter = chapterOf(ch);
+  const matches = findMatches(chapter.text, visibleDict(ch));
+  let html = "", pos = 0, i = 0;
+  for (const m of matches){
+    html += esc(chapter.text.slice(pos, m.start));
+    html += `<span class="name" data-id="${m.id}" style="--i:${i++}">` +
+            esc(chapter.text.slice(m.start, m.end)) + `</span>`;
+    pos = m.end;
+  }
+  html += esc(chapter.text.slice(pos));
+  return html;
+}
+
+function paint(targetId, ch, scanned, wrapId){
+  const el = $(targetId);
+  el.innerHTML = buildText(ch, scanned);
+  const wrap = wrapId ? $(wrapId) : null;
+  if (wrap) wrap.classList.toggle("scanned", !!scanned);
+  // 人名点击
+  el.querySelectorAll(".name").forEach(n => {
+    n.addEventListener("click", e => {
+      e.stopPropagation();
+      if (!scanned) return;
+      go("card");
+      renderCard(n.dataset.id);
+    });
+  });
+}
+
+/* =========================================================
+   导航
+   ========================================================= */
+function go(screen){
+  state.screen = screen;
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
+  const target = $("s-" + screen);
+  if (target) target.classList.add("on");
+  document.querySelectorAll(".navitem").forEach(n => n.classList.toggle("on", n.dataset.s === screen));
+  renderNotes(screen);
+  renderScreen(screen);
+}
+
+function renderScreen(screen){
+  switch(screen){
+    case "reading":
+      state.scanned = false;
+      $("chLabel1").textContent = chapterOf(state.chapter).title;
+      $("chMeta1").textContent = state.auto ? "自动识别" : "手动选择";
+      $("chMeta1").className = "chapmeta" + (state.auto ? "" : " warn");
+      $("prog1").textContent = chapterOf(state.chapter).pct;
+      paint("text1", state.chapter, false, "s-reading");
+      break;
+
+    case "scanning":
+      paint("text2", state.chapter, false);
+      break;
+
+    case "result":
+      state.scanned = true;
+      $("chLabel3").textContent = chapterOf(state.chapter).title;
+      $("chMeta3").textContent = state.auto ? "自动识别" : "手动选择";
+      $("chMeta3").className = "chapmeta" + (state.auto ? "" : " warn");
+      $("prog3").textContent = chapterOf(state.chapter).pct;
+      paint("text3", state.chapter, true, "s-result");
+      renderSheet();
+      break;
+
+    case "card":
+      paint("text4", state.chapter, true, "s-card");
+      renderCard("fang");
+      break;
+
+    case "graph":
+      state.graphChapter = state.chapter;
+      renderGraph();
+      break;
+
+    case "chapfail":
+      state.auto = false;
+      paint("text5", 1, true, "s-chapfail");
+      renderSheetGeneric(1, "hint5", "chips5", "因为章节没认出来，只显示最早出现的人物");
+      break;
+
+    case "scanfail":
+      paint("text6", state.chapter, false);
+      break;
+  }
+}
+
+/* =========================================================
+   扫描
+   ========================================================= */
+function doScan(){
+  go("scanning");
+  $("flash").classList.remove("on");
+  void $("flash").offsetWidth;
+  $("flash").classList.add("on");
+  setTimeout(() => {
+    state.scanned = true;
+    go("result");
+    toast("识别到 " + countNames() + " 个人物");
+  }, 1250);
+}
+function countNames(){
+  const ch = chapterOf(state.chapter);
+  const ms = findMatches(ch.text, visibleDict(state.chapter));
+  return new Set(ms.map(m => m.id)).size;
+}
+
+/* =========================================================
+   底部人物条
+   ========================================================= */
+function renderSheetGeneric(ch, hintId, chipsId, extra){
+  const chapter = chapterOf(ch);
+  const ms = findMatches(chapter.text, visibleDict(ch));
+  const seen = new Set(), ids = [];
+  for (const m of ms) if (!seen.has(m.id)){ seen.add(m.id); ids.push(m.id); }
+
+  $(hintId).innerHTML = ids.length
+    ? `本页出现的 <b>${ids.length}</b> 人 · ${extra || "点名字看关系"}`
+    : `本页没有认得出的人名`;
+
+  $(chipsId).innerHTML = ids.map(id =>
+    `<div class="chip" data-id="${id}"><span class="dot"></span>${esc(BOOK.characters[id].names[0])}</div>`
+  ).join("");
+
+  $(chipsId).querySelectorAll(".chip").forEach(el => {
+    el.addEventListener("click", () => { go("card"); renderCard(el.dataset.id); });
+  });
+}
+
+function renderSheet(){
+  renderSheetGeneric(state.chapter, "hint3", "chips3");
+}
+
+/* =========================================================
+   人物卡片
+   ========================================================= */
+function summarizeAt(c, ch){
+  if (!c.byChapter) return c.summary;
+  const items = c.byChapter.filter(x => x.at <= ch);
+  return items.length ? items[items.length-1].text : c.summary;
+}
+
+function renderCard(id){
+  const c = BOOK.characters[id];
+  if (!c) return;
+  const ch = state.chapter;
+
+  const rels = BOOK.relations
+    .filter(r => r.revealAt <= ch && (r.from === id || r.to === id))
+    .map(r => {
+      const otherId = r.from === id ? r.to : r.from;
+      const other = BOOK.characters[otherId];
+      if (!other || other.revealAt > ch) return null;
+      return { dir: r.from === id ? "out" : "in", otherId,
+               otherName: other.names[0], type:r.type, note:r.note };
+    }).filter(Boolean);
+
+  const alias = c.names.slice(1).length
+    ? `<div class="cardAlias">也写作：${c.names.slice(1).map(n=>`<span>${esc(n)}</span>`).join("")}</div>` : "";
+
+  const relHtml = rels.length
+    ? rels.map(r => `
+        <div class="rel">
+          <span class="arw">${r.dir === "out" ? "→" : "←"}</span>
+          <span class="who" data-goto="${r.otherId}">${esc(r.otherName)}</span>
+          <span class="type">${esc(r.type)}</span>
+        </div>
+        ${r.note ? `<div class="relNote">${esc(r.note)}</div>` : ""}
+      `).join("")
+    : `<div class="relNote" style="margin-left:0">到这一章为止，还没有披露和他人的关系。</div>`;
+
+  $("card6").innerHTML = `
+    <div class="cardTop">
+      <div>
+        <div class="cardName">${esc(c.names[0])}</div>
+        <div class="cardRole">${esc(c.role)}</div>
+      </div>
+      <div class="cardClose" id="cClose">✕</div>
+    </div>
+    ${alias}
+    <div class="cardDesc">${esc(summarizeAt(c, ch))}</div>
+    <div class="sect">关系 · 截至第 ${ch} 章</div>
+    ${relHtml}
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)">
+      <div style="font-size:12px;color:var(--warn);font-weight:600" id="toGraph">在关系图里看 ›</div>
+    </div>
+  `;
+  $("cardWrap6").classList.add("on");
+  $("cClose").addEventListener("click", () => $("cardWrap6").classList.remove("on"));
+  $("toGraph").addEventListener("click", () => go("graph"));
+  $("card6").querySelectorAll("[data-goto]").forEach(el => {
+    el.addEventListener("click", () => renderCard(el.dataset.goto));
+  });
+}
+
+/* =========================================================
+   关系图谱（圆形布局，按章节过滤）
+   ========================================================= */
+function renderGraph(){
+  const ch = state.graphChapter;
+
+  // 章节 pills
+  $("gpills").innerHTML = BOOK.chapters.map(c =>
+    `<div class="gpill ${c.index===ch?"on":""}" data-ch="${c.index}">${c.title}</div>`
+  ).join("");
+  $("gpills").querySelectorAll(".gpill").forEach(el => {
+    el.addEventListener("click", () => { state.graphChapter = +el.dataset.ch; renderGraph(); });
+  });
+
+  /* ---------- 分层：按 revealAt 分代，越往下越是后来才读到的人 ---------- */
+  const ids = Object.keys(BOOK.characters).filter(id => BOOK.characters[id].revealAt <= ch);
+  const levels = [...new Set(ids.map(id => BOOK.characters[id].revealAt))].sort((a,b)=>a-b);
+  const byLevel = {};
+  levels.forEach(lv => byLevel[lv] = ids.filter(id => BOOK.characters[id].revealAt === lv));
+
+  const LEFT = 40, COLGAP = 104, NW = 84, NH = 40, ROWH = 150, TOP = 48;
+  const M = Math.max(...levels.map(lv => byLevel[lv].length));
+  const W = LEFT + COLGAP * M + 6;
+  const H = TOP + ROWH * (levels.length - 1) + 84;
+
+  /* 每层内按「连线数」排：连得最多的放中间，图看着才顺 */
+  const deg = {};
+  for (const r of BOOK.relations){
+    if (r.revealAt > ch) continue;
+    deg[r.from] = (deg[r.from] || 0) + 1;
+    deg[r.to]   = (deg[r.to]   || 0) + 1;
+  }
+  function centerOut(mem){
+    const n = mem.length;
+    if (n <= 1) return mem.slice();
+    const sorted = mem.slice().sort((a,b) => (deg[b]||0) - (deg[a]||0));
+    const mid = Math.floor((n-1)/2);
+    const slots = [mid];
+    let l = mid - 1, r = mid + 1;
+    while (l >= 0 || r < n){
+      if (r < n) slots.push(r++);
+      if (l >= 0) slots.push(l--);
+    }
+    const out = new Array(n);
+    sorted.forEach((id, i) => { out[slots[i]] = id; });
+    return out;
+  }
+
+  const pos = {}, rowOf = {};
+  levels.forEach((lv, i) => {
+    const mem = centerOut(byLevel[lv]), off = (M - mem.length) * COLGAP / 2;
+    mem.forEach((id, j) => {
+      pos[id] = { x: LEFT + COLGAP/2 + off + COLGAP*j, y: TOP + ROWH*i };
+      rowOf[id] = i;
+    });
+  });
+
+  const edges = BOOK.relations.filter(r => r.revealAt <= ch && pos[r.from] && pos[r.to]);
+  let svg = "";
+
+  /* ---------- 线 + 标签候选位置 ---------- */
+  const labels = [];
+  for (const r of edges){
+    const p1 = pos[r.from], p2 = pos[r.to];
+    const col  = KIND_COLOR[r.kind] || "#b0a892";
+    const dash = r.kind === "bad" ? ` stroke-dasharray="4 3"` : "";
+    const rowA = rowOf[r.from], rowB = rowOf[r.to];
+    const span = Math.abs(rowA - rowB);
+
+    if (span === 0){
+      // 同一代之间：向下鼓个小弧，标签挂在弧下面
+      const mx = (p1.x + p2.x) / 2;
+      svg += `<path d="M ${p1.x} ${p1.y} Q ${mx} ${p1.y + 48} ${p2.x} ${p2.y}"
+               fill="none" stroke="${col}" stroke-width="1.5" stroke-opacity=".62"${dash}/>`;
+      labels.push({ x: mx, baseY: p1.y + 38, group: "r" + rowA, text: r.label, col });
+    } else if (span === 1){
+      // 相邻两代：直线，标签放在两行之间的空带里
+      svg += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
+               stroke="${col}" stroke-width="1.5" stroke-opacity=".62"${dash}/>`;
+      const gi = Math.min(rowA, rowB);
+      labels.push({ x: (p1.x + p2.x) / 2, baseY: TOP + ROWH*gi + ROWH/2,
+                    group: "g" + gi, text: r.label, col });
+    } else {
+      // 跨两代：往空旷的一侧鼓出去，别从中间那个人身上穿过去
+      const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      const side = mx < W/2 ? 1 : -1;
+      const cx2 = mx + 62 * side;
+      svg += `<path d="M ${p1.x} ${p1.y} Q ${cx2} ${my} ${p2.x} ${p2.y}" fill="none"
+               stroke="${col}" stroke-width="1.5" stroke-opacity=".62"${dash}/>`;
+      const gi = Math.max(0, Math.min(levels.length - 2,
+        Math.round((my - (TOP + ROWH/2)) / ROWH)));
+      labels.push({ x: mx + 31*side, baseY: TOP + ROWH*gi + ROWH/2,
+                    group: "g" + gi, text: r.label, col });
+    }
+  }
+
+  /* ---------- 节点：名字 + 一行处境 ---------- */
+  for (const id of ids){
+    const c = BOOK.characters[id], p = pos[id];
+    const name = c.names[0];
+    const fs = name.length >= 4 ? 11.5 : 13;
+    svg += `<g class="gnode" data-id="${id}">
+      <rect x="${p.x-NW/2}" y="${p.y-NH/2}" width="${NW}" height="${NH}" rx="8"
+            fill="#fbf7ee" stroke="#e3dac7" stroke-width="1"/>
+      <text x="${p.x}" y="${p.y-3}" text-anchor="middle" font-size="${fs}"
+            font-weight="700" fill="#2b2720">${esc(name)}</text>
+      <text x="${p.x}" y="${p.y+11}" text-anchor="middle" font-size="8"
+            fill="#9a927f">${esc(c.tag || "")}</text>
+    </g>`;
+  }
+
+  /* ---------- 左侧「第几章」列 ---------- */
+  levels.forEach((lv, i) => {
+    const y = TOP + ROWH * i;
+    const title = (BOOK.chapters.find(c => c.index === lv) || {}).title || "";
+    svg += `<text x="14" y="${y-1}" font-size="9" fill="#b6a98c" letter-spacing="1">${title}</text>
+            <line x1="14" y1="${y+7}" x2="44" y2="${y+7}" stroke="#e3dac7" stroke-width="1"/>`;
+  });
+
+  /* ---------- 标签排位：同一条空带里，撞了就往上下错开，绝不压到人名牌上 ---------- */
+  const groupMap = {};
+  labels.forEach(L => (groupMap[L.group] = groupMap[L.group] || []).push(L));
+  for (const gk of Object.keys(groupMap)){
+    const list = groupMap[gk].sort((a,b) => a.x - b.x);
+    const placed = [];
+    for (const L of list){
+      let y = L.baseY;
+      for (const off of [0, 13, -13, 26, -26, 39, -39, 52, -52]){
+        const ty = L.baseY + off;
+        if (!placed.some(p => Math.abs(p.y - ty) < 12 && Math.abs(p.x - L.x) < 58)){ y = ty; break; }
+      }
+      placed.push({ x: L.x, y });
+      svg += `<text x="${L.x}" y="${y}" text-anchor="middle" font-size="9" fill="${L.col}"
+               stroke="#f6f1e7" stroke-width="3.5" stroke-linejoin="round"
+               paint-order="stroke" style="pointer-events:none">${esc(L.text)}</text>`;
+    }
+  }
+
+  const svgEl = $("graphSvg");
+  svgEl.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svgEl.style.width  = W + "px";
+  svgEl.style.height = H + "px";
+  svgEl.innerHTML = svg;
+  svgEl.querySelectorAll(".gnode").forEach(el => {
+    el.addEventListener("click", () => { go("card"); renderCard(el.dataset.id); });
+  });
+
+  $("gscroll").scrollLeft = 0;
+  $("graphTip").innerHTML =
+    `共 ${ids.length} 人 · ${edges.length} 条关系 · 点人物看卡片<br>左右滑动看全图`;
+}
+
+/* =========================================================
+   章节选择
+   ========================================================= */
+function openPicker(){
+  $("chlist").innerHTML = BOOK.chapters.map(c =>
+    `<div class="chitem ${c.index===state.chapter?"active":""}" data-ch="${c.index}">${c.title}</div>`
+  ).join("");
+  $("chlist").querySelectorAll(".chitem").forEach(el => {
+    el.addEventListener("click", () => {
+      state.chapter = +el.dataset.ch;
+      state.auto = false;
+      $("picker").classList.remove("on");
+      toast("已切到" + chapterOf(state.chapter).title + "，本书会记住");
+      go(state.screen);
+    });
+  });
+  $("picker").classList.add("on");
+}
+
+/* =========================================================
+   右侧说明
+   ========================================================= */
+const NOTES = {
+  onboarding:{ title:"权限引导", tag:"ONBOARDING",
+    purpose:"用户第一次打开时，必须把两个权限讲明白。这类 App 最大的流失点是用户不知道为什么要开无障碍。",
+    items:["不写技术名词，只说「用来截取当前页面」","明确承诺：只在本机处理，不联网、不上传","第二项没开时，按钮变灰，但留一个「先看看」的出口"]},
+  shelf:{ title:"书架 · 选书", tag:"LIBRARY",
+    purpose:"书是用户已经在微信读书里读的，这里只负责「这本书的人物数据有没有就绪」。",
+    items:["已就绪 / 未获取 两种状态必须一眼看出来","用户不需要在这里导入书，只是「认领」一本书","同名人物多的书（如百年孤独）要额外提示"]},
+  reading:{ title:"阅读中", tag:"CORE · IDLE",
+    purpose:"绝大多数时间用户停在这个状态。悬浮球必须小、半透明、不挡字。",
+    items:["悬浮球可拖到任意边缘，松开自动贴边","顶部章节条可点，是手动纠正章节的入口","这一页什么都还没识别，正文里没有任何高亮"]},
+  scanning:{ title:"扫描中", tag:"CORE · BUSY",
+    purpose:"1~1.5 秒的空窗期，必须有明确反馈，否则用户会以为没反应而重复点击。",
+    items:["扫描线动画 + 「正在识别本页」明确告知在做什么","标注「离线 OCR」，暗示隐私安全","这期间重复点击无效"]},
+  result:{ title:"识别结果", tag:"CORE · RESULT",
+    purpose:"核心界面。一次点击同时回答「这页有谁」和「他们什么关系」。",
+    items:["正文人名高亮，逐个亮起，模拟 OCR 扫描的观感","底部条给「本页出现的 N 人」，而不是「N 个人」——代词认不出来，不能骗人","滚动或翻页 → 高亮立即消失（快照失效）"]},
+  card:{ title:"人物卡片", tag:"CORE · DETAIL",
+    purpose:"用户真正想看的是「关系」，不是「简介」。所以关系区在简介下面，而不是折叠起来。",
+    items:["别名归并展示（苏文纨 / 苏小姐 / 文纨 是同一个人）","关系条目双向都列：→ 他指向谁，← 谁指向他","关系里的名字可点，顺着关系跳转","描述随章节变化：第 1 章是「穷学生」，第 9 章是「结婚后争吵」"]},
+  graph:{ title:"关系图谱", tag:"CORE · MAP",
+    purpose:"长篇小说的人物网，列表看不出来。这里按「读者第一次读到谁」分层，把人名当标题、关系直接写在线上。",
+    items:["分层＝代际：第一章那层在最上，越往下越是后来才读到的人，图跟着阅读进度自己长出来","线中间直接写关系（露水情人／单恋／表姐妹／同事→夫妻），不用点开才知道","名字下面一行是这个人的处境，对应参考图里「（被绑树下，最后死在床上）」那一栏","线色分类：金＝亲属，粉＝情感，蓝＝朋友，紫虚线＝不和，灰＝同行","同一个人的线太多时，跨层那条会往空旷一侧绕过中间的人，不从他身上穿过去","关系类型是开放字段，加一个 harm（杀害／背叛）就多一类线，只是需要人工标注"]},
+  chapfail:{ title:"章节识别失败", tag:"FALLBACK",
+    purpose:"OCR 认不出顶部章节名时，必须降级，而且降级方向只能是「少显示」。",
+    items:["默认按第 1 章显示 → 最保守，绝不剧透","顶部黄条 + 章节条同时变成「未识别 · 点击选择」","用户选一次，这本书永久记住","降级链：章节名 → 模糊匹配 → 百分比估算 → 上次记住的 → 手动选"]},
+  scanfail:{ title:"扫描失败", tag:"ERROR",
+    purpose:"截不到图时必须说清楚为什么，否则用户会以为 App 坏了。",
+    items:["按可能性排序列出三个原因","给两个出口：「再试一次」和「手动选人」","不静默失败，不假装识别成功"]},
+  pack:{ title:"数据包管理", tag:"DATA",
+    purpose:"这一层是「零 API key」承诺的兑现处——数据是下载来的，不是用户自己配出来的。",
+    items:["展示章节数 / 人物数 / 关系数，让用户知道这份数据有多完整","「别名归并：已人工校对」是信任状","明确写「不上传你的阅读记录」"]}
+};
+
+function renderNotes(screen){
+  const n = NOTES[screen];
+  if (!n) return;
+  $("notes").innerHTML = `
+    <h4>${n.title}</h4>
+    <div class="tag">${n.tag}</div>
+    <div class="sec"><b>为什么要这个界面</b><p>${n.purpose}</p></div>
+    <div class="sec"><b>交互规则</b><ul>${n.items.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+  `;
+}
+
+/* =========================================================
+   绑定
+   ========================================================= */
+document.querySelectorAll(".navitem").forEach(el => {
+  el.addEventListener("click", () => go(el.dataset.s));
+});
+
+document.addEventListener("click", e => {
+  if (e.target.closest(".ball")) { doScan(); return; }
+  if (e.target.closest("[data-open-picker]")) { openPicker(); return; }
+  if (e.target.id === "picker") $("picker").classList.remove("on");
+});
+
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape") $("picker").classList.remove("on");
+  // ← → 切换界面，方便评审
+  const order = ["onboarding","shelf","reading","scanning","result","card","graph","chapfail","scanfail","pack"];
+  const i = order.indexOf(state.screen);
+  if (e.key === "ArrowRight" && i < order.length-1) go(order[i+1]);
+  if (e.key === "ArrowLeft" && i > 0) go(order[i-1]);
+});
+
+let toastTimer;
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("on"), 1500);
+}
+
+/* 启动：支持 #graph 这类锚点直达，方便单独发某一屏 */
+const boot = (location.hash || "").replace("#", "");
+go(NOTES[boot] ? boot : "onboarding");
+</script>
+</body>
+</html>

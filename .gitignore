@@ -1,0 +1,19 @@
+# 构建产物 / 本地环境
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+captures/
+
+# 编辑器
+.idea/
+*.iml
+.DS_Store
+.vscode/
+
+# 预览页生成的调试产物
+*.log

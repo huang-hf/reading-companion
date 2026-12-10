@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F6F1E7"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="24dp"
+        android:paddingTop="48dp"
+        android:paddingRight="24dp"
+        android:paddingBottom="40dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="读书伴侣"
+            android:textColor="#1F1C18"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:lineSpacingExtra="4dp"
+            android:text="读《围城》的时候，点一下悬浮球，这一页里出现过的人就浮出来——谁是谁，谁跟谁是什么关系。"
+            android:textColor="#6B6257"
+            android:textSize="15sp" />
+
+        <!-- 权限状态 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:background="#FFFFFF"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:id="@+id/statusText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="无障碍服务：未开启"
+                android:textColor="#1F1C18"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/statusHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:lineSpacingExtra="3dp"
+                android:text="悬浮球靠无障碍服务才能浮在别的 App 上面。开关一次系统会一直记着，正常不用每次打开都设。"
+                android:textColor="#6B6257"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnOpen"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="14dp"
+                android:backgroundTint="#1F1C18"
+                android:text="去开启无障碍服务"
+                android:textAllCaps="false"
+                android:textColor="#F6F1E7"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/btnDiag"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="#EFE8DA"
+                android:text="出了问题上这儿看自检"
+                android:textAllCaps="false"
+                android:textColor="#3B3730"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- 用法 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="用法"
+            android:textColor="#1F1C18"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/stepsText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:lineSpacingExtra="7dp"
+            android:text="1. 开启无障碍服务（上面那个按钮）\n2. 打开微信读书，翻到《围城》某一页正文\n3. 点右侧那个深色圆球\n4. 这一页出现的人会被框出来，点名字看卡片\n5. 底部可以看「本章关系图」或「全书人物」"
+            android:textColor="#3B3730"
+            android:textSize="14sp" />
+
+        <!-- 书数据 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="书数据"
+            android:textColor="#1F1C18"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="#FFFFFF"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:id="@+id/dataText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="5dp"
+                android:text="《围城》· 9 章 · 32 人"
+                android:textColor="#6B6257"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnUpdate"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="14dp"
+                android:backgroundTint="#1F1C18"
+                android:text="检查更新"
+                android:textAllCaps="false"
+                android:textColor="#F6F1E7"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnPaste"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="#EFE8DA"
+                android:text="从剪贴板导入"
+                android:textAllCaps="false"
+                android:textColor="#3B3730"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnImport"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="#EFE8DA"
+                android:text="从文件导入（备用）"
+                android:textAllCaps="false"
+                android:textColor="#3B3730"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnReset"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="#EFE8DA"
+                android:text="恢复内置数据"
+                android:textAllCaps="false"
+                android:textColor="#3B3730"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/sourceText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:lineSpacingExtra="3dp"
+                android:text="更新源：内置默认"
+                android:textColor="#A09484"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:lineSpacingExtra="3dp"
+                android:text="「从剪贴板导入」可以贴三种东西：完整数据、只改几条的补丁、或者一个数据地址。「检查更新」只在你点的时候联网。"
+                android:textColor="#A09484"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:text="这是验证版，只用来确认交互和数据结构。"
+            android:textColor="#A09484"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+</ScrollView>

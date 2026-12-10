@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>关系聚焦 · A/B/C 三种做法</title>
+<style>
+  :root{
+    --paper:#F6F1E7; --paper2:#FBF7EE; --card:#FFFDF8; --ink:#1F1C18; --muted:#6B6257;
+    --faint:#A09484; --line:#E3DACB;
+    --kin:#B8860B; --love:#D4658A; --friend:#4A7FB5; --bad:#7E5FA3; --neutral:#9A8F80;
+    --W:430px; --VH:600px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#EDE6D8;color:var(--ink);
+       font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+
+  header{position:sticky;top:0;z-index:50;background:rgba(246,241,231,.97);
+         border-bottom:1px solid var(--line);padding:12px 16px 10px}
+  h1{margin:0;font-size:17px}
+  h1 small{font-weight:400;color:var(--faint);font-size:11.5px;margin-left:6px}
+  .row{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+  .seg button{border:0;background:transparent;color:var(--muted);padding:7px 12px;font-size:12.5px;cursor:pointer}
+  .seg button.on{background:var(--ink);color:var(--paper);font-weight:600}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;
+       padding:7px 11px;font-size:12.5px;cursor:pointer}
+  input[type=range]{flex:1;accent-color:#1F1C18;min-width:110px}
+
+  .stage{display:flex;gap:22px;align-items:flex-start;padding:16px;flex-wrap:wrap;justify-content:center}
+  .phone{width:var(--W);max-width:100%}
+  .phone .cap{font-size:11.5px;color:var(--faint);margin:0 0 6px 2px}
+
+  .viewport{width:var(--W);max-width:100%;height:var(--VH);overflow:hidden;position:relative;
+            border:1px solid var(--line);border-radius:16px;background:var(--paper);
+            touch-action:none;cursor:grab;box-shadow:0 8px 30px rgba(60,45,20,.10)}
+  .viewport:active{cursor:grabbing}
+  .zoomer{transform-origin:0 0}
+  svg{display:block;user-select:none}
+
+  /* B：关系卡（气泡，锚在标签旁） */
+  .relcard{position:absolute;z-index:20;width:238px;background:var(--card);border:1px solid var(--line);
+           border-radius:14px;padding:12px 13px 11px;box-shadow:0 10px 28px rgba(50,38,15,.22);
+           transition:opacity .18s, transform .18s;pointer-events:auto}
+  .relcard .k{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+  .relcard .dot{width:9px;height:9px;border-radius:5px}
+  .relcard .pair{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:15px;font-weight:600}
+  .relcard .pair .l{flex:1;text-align:center;padding:5px 0;border-radius:9px;background:var(--paper2);
+                    border:1px solid var(--line)}
+  .relcard .conn{flex:0 0 26px;height:2px;border-radius:2px}
+  .relcard .note{margin-top:9px;font-size:12px;color:var(--muted);line-height:1.6}
+  .relcard .acts{display:flex;gap:7px;margin-top:11px}
+  .relcard .acts button{flex:1;border:1px solid var(--line);background:var(--paper2);color:var(--ink);
+                        border-radius:9px;padding:7px 0;font-size:12.5px;cursor:pointer}
+  .relcard .acts button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .relcard .x{position:absolute;top:6px;right:9px;color:var(--faint);cursor:pointer;font-size:15px;line-height:1}
+
+  /* C：边缘胶签 */
+  .chip{position:absolute;z-index:15;left:0;transform:translateX(-50%);display:none;align-items:center;gap:6px;
+        background:var(--ink);color:var(--paper);border-radius:999px;padding:6px 11px;font-size:12.5px;
+        font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28);white-space:nowrap}
+  .chip .ar{font-size:11px;opacity:.8}
+  .chip.top{top:8px}.chip.bot{bottom:8px}
+
+  .legend{max-width:900px;margin:4px auto 0;padding:0 16px 40px;font-size:12.5px;color:var(--muted);line-height:1.8}
+  .legend b{color:var(--ink)}
+  code{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:11.5px}
+</style></head>
+<body>
+
+<header>
+  <h1>关系聚焦 · 三种做法<small>点任意「关系标签」试</small></h1>
+  <div class="row">
+    <span>做法</span>
+    <div class="seg" id="mode">
+      <button data-m="A">A 相机拉近</button>
+      <button data-m="B">B 关系卡</button>
+      <button data-m="C">C 边缘胶签</button>
+      <button data-m="ABC">A+B+C 组合</button>
+    </div>
+    <button class="btn" id="reset">重置视角</button>
+  </div>
+  <div class="row">
+    <span>读到</span>
+    <input id="ch" type="range" min="1" max="9" value="9">
+    <b id="chv" style="color:var(--ink)">9</b><span>章</span>
+    <span style="flex:1"></span>
+    <label style="display:flex;gap:6px;align-items:center;cursor:pointer">
+      <input type="checkbox" id="dbg"> 显示读数</label>
+  </div>
+</header>
+
+<div class="stage">
+  <div class="phone">
+    <p class="cap" id="cap">先在视口里拖动 / 滚轮，把某条「关系标签」滚出来，再点它。</p>
+    <div class="viewport" id="vp">
+      <div class="zoomer" id="zoomer"></div>
+      <div class="chip top" id="chipTop"></div>
+      <div class="chip bot" id="chipBot"></div>
+    </div>
+  </div>
+</div>
+
+<div class="legend" id="legend"></div>
+
+<script>
+window.addEventListener('error', e=>{
+  const l = document.getElementById('legend');
+  if(l) l.textContent = '⚠ JS 错误：' + (e.message||e) + ' @' + (e.lineno||'?');
+});
+// ══════════════════════════════════════════════ 基础
+const KINDS = {
+  kin:{c:'var(--kin)', n:'亲属'}, love:{c:'var(--love)', n:'情感'},
+  friend:{c:'var(--friend)', n:'朋友'}, bad:{c:'var(--bad)', n:'不和'},
+  neutral:{c:'var(--neutral)', n:'往来'}
+};
+const KIND_LIST = ['kin','love','friend','bad','neutral'];
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t,a={}) => { const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); return e; };
+const svgText = (t,a,txt) => { const e=el(t,a); e.textContent=txt; return e; };
+
+const W = 430;
+const Q = new URLSearchParams(location.search);
+let B = null;
+let chapter = Math.max(1, Math.min(9, +(Q.get('ch') || 9)));
+let mode = Q.get('m') || 'ABC';
+let focusPair = null;
+let EDGE_HITS = [];
+
+const nameOf  = c => (c.names && c.names[0]) || c.id;
+const shortOf = c => c.short || nameOf(c);
+const phaseOf = (r,ch) => { const ps=r.phases.filter(p=>p.at<=ch); return ps.length?ps[ps.length-1]:null; };
+const deg = (id,ch) => B.relations.filter(r=>(r.from===id||r.to===id)&&phaseOf(r,ch)).length;
+const ctr = n => ({x:n.x+n.w/2, y:n.y+n.h/2});
+function clipTo(from,to,r){
+  const dx=to.x-from.x, dy=to.y-from.y;
+  if(!dx && !dy) return {x:from.x,y:from.y};
+  const s = Math.min(dx ? (r.w/2)/Math.abs(dx) : 1e9, dy ? (r.h/2)/Math.abs(dy) : 1e9);
+  return {x:from.x+dx*s, y:from.y+dy*s};
+}
+
+// ══════════════════════════════════════════════ 泳道布局（同 graph-designs ①）
+function buildLanes(){
+  const M=14, PH=13, PER=3, NH=42, GX=9, GY=40, HEAD=42;
+  const chars = B.characters.filter(c=>c.revealAt<=chapter);
+  const shells = [], all = [];
+  const bandOf = {}; chars.forEach(c => bandOf[c.id] = c.stage);
+  let y = 0;
+  [...B.stages].sort((a,b)=>a.index-b.index).forEach((st,si)=>{
+    const grp = chars.filter(c=>c.stage===st.index); if(!grp.length) return;
+    const rows = Math.ceil(grp.length/PER);
+    const h = HEAD + rows*NH + (rows-1)*GY + PH*2;
+    const nw = Math.min(112, (W - M*2 - PH*2 - (PER-1)*GX)/PER);
+    const sorted = grp.slice().sort((a,b)=>deg(b.id,chapter)-deg(a.id,chapter));
+    const nodes = [];
+    for(let r=0;r<rows;r++){
+      const row = sorted.slice(r*PER,(r+1)*PER), k = row.length;
+      const total = k*nw + (k-1)*GX, x0 = (W-total)/2;
+      row.forEach((c,i)=>{
+        const n = {c, x:x0+i*(nw+GX), y:y+HEAD+PH+r*(NH+GY), w:nw, h:NH};
+        nodes.push(n); all.push(n);
+      });
+    }
+    shells.push({st, y, h, alt:si%2===1, nodes});
+    y += h + 12;
+  });
+  return {shells, all, H: y + 6, bandOf, M, PH};
+}
+
+// ══════════════════════════════════════════════ 渲染 SVG
+let VIEW = null;
+
+function renderSVG(){
+  const {shells, all, H, bandOf, M} = buildLanes();
+  VIEW = {all, bandOf, H};
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, width:W, height:H});
+  const gB=el('g'), gE=el('g'), gN=el('g'), gH=el('g');
+  svg.append(gB,gE,gN,gH);
+
+  shells.forEach(p=>{
+    gB.appendChild(el('rect', {x:M, y:p.y, width:W-M*2, height:p.h, rx:18,
+      fill:p.alt?'var(--paper2)':'var(--card)', stroke:'var(--line)', 'stroke-width':1}));
+    gH.appendChild(el('rect', {x:M+16, y:p.y+14, width:19, height:19, rx:6.5, fill:'var(--ink)'}));
+    gH.appendChild(svgText('text', {x:M+25.5, y:p.y+28, 'text-anchor':'middle', fill:'var(--paper)',
+      'font-size':11, 'font-weight':700}, p.st.index));
+    gH.appendChild(svgText('text', {x:M+43, y:p.y+28.5, fill:'var(--ink)', 'font-size':14,
+      'font-weight':700}, p.st.title));
+    gH.appendChild(svgText('text', {x:W-M-16, y:p.y+28.5, 'text-anchor':'end', fill:'var(--faint)',
+      'font-size':11}, p.st.sub));
+  });
+  const avoid = shells.map(p => [M+14, p.y+10, W-M-14, p.y+34]);
+  drawEdges(gE, all, {avoid, bandOf});
+  all.forEach(n=>drawNode(gN, n));
+  return svg;
+}
+
+function drawEdges(g, nodes, opt={}){
+  const placed = nodes.map(n => [n.x-2, n.y-2, n.x+n.w+2, n.y+n.h+2]);
+  if(opt.avoid) placed.push(...opt.avoid);
+  const hit = (x,y,w,h) => placed.some(p => !(x+w<p[0] || x>p[2] || y+h<p[1] || y>p[3]));
+  const byId = {}; nodes.forEach(n => byId[n.c.id] = n);
+  const bandOf = opt.bandOf || null;
+  const fp = focusPair;
+  const isPair = r => fp && ((r.from===fp.from && r.to===fp.to) || (r.from===fp.to && r.to===fp.from));
+
+  const rels = B.relations
+    .map(r => ({ r, p: phaseOf(r, chapter) }))
+    .filter(x => x.p && byId[x.r.from] && byId[x.r.to])
+    .sort((x,y)=>{
+      const px = isPair(x.r)?0:1, py = isPair(y.r)?0:1; if(px!==py) return px-py;
+      const cx = bandOf && bandOf[x.r.from]!==bandOf[x.r.to] ? 1 : 0;
+      const cy = bandOf && bandOf[y.r.from]!==bandOf[y.r.to] ? 1 : 0;
+      return cx - cy;
+    });
+
+  rels.forEach(({r, p})=>{
+    const a = byId[r.from], b = byId[r.to];
+    const on = isPair(r);
+    const strong = ['kin','love','bad','harm'].includes(p.kind);
+    const cross = bandOf ? bandOf[r.from] !== bandOf[r.to] : false;
+    const ca = ctr(a), cb = ctr(b);
+    const A = clipTo(ca, cb, a), Bp = clipTo(cb, ca, b);
+    const same = Math.abs(ca.y - cb.y) < 1;
+    let d;
+    if(same){ const mx=(A.x+Bp.x)/2;
+      d = `M${A.x},${A.y} Q${mx},${A.y-24} ${Bp.x},${Bp.y}`;
+    } else { const dir = ca.x <= cb.x ? -1 : 1, bl = 30;
+      d = `M${A.x},${A.y} C${A.x+bl*dir},${A.y+(Bp.y-A.y)*0.18} ${Bp.x+bl*dir},${Bp.y-(Bp.y-A.y)*0.18} ${Bp.x},${Bp.y}`;
+    }
+    // 点中的线：加一层同色半透明「抬起」底衬，像浮起来
+    if(on){
+      g.appendChild(el('path', {d, fill:'none', stroke:KINDS[p.kind].c, 'stroke-width':11,
+        'stroke-linecap':'round', opacity:.16}));
+    }
+    g.appendChild(el('path', {d, fill:'none', stroke:KINDS[p.kind].c,
+      'stroke-width': on?2.8:(cross?.85:(strong?1.8:1.15)), 'stroke-linecap':'round',
+      opacity: on?1:(cross?.16:(strong?.92:.55)),
+      'stroke-dasharray': p.kind==='bad' ? '5 4' : 'none'}));
+
+    if(!p.label) return;
+    // 跨阶段的标签也画（压暗、但可点）——否则「端点在屏外」的那条关系根本点不到
+    const dimL = on ? false : (fp ? true : cross);
+    const w = p.label.length*11.5 + 16, h = 18;
+    const nx = -(cb.y-ca.y), ny = (cb.x-ca.x);
+    const nlen = Math.hypot(nx, ny) || 1;
+    const ux = nx/nlen, uy = ny/nlen;
+    const clear = Math.min(a.h, b.h)/2 + 17;
+    const gaps = [clear, clear+10, clear+20, clear+34];
+    const cands = [];
+    for(const t of [0.5, 0.24, 0.76, 0.34, 0.66, 0.12, 0.88]){
+      const px = ca.x + (cb.x-ca.x)*t, py = ca.y + (cb.y-ca.y)*t;
+      for(const gg of gaps){ cands.push([px+ux*gg, py+uy*gg]); cands.push([px-ux*gg, py-uy*gg]); }
+      if(t<=0.24 || t>=0.76) cands.push([px, py]);
+    }
+    for(const [px, py] of cands){
+      const x0 = px-w/2, y0 = py-h/2;
+      if(x0 < 4 || x0+w > W-4) continue;
+      if(hit(x0,y0,w,h)) continue;
+      placed.push([x0,y0,x0+w,y0+h]);
+      if(on){
+        g.appendChild(el('rect', {x:x0-3, y:y0-3, width:w+6, height:h+6, rx:11,
+          fill:KINDS[p.kind].c, opacity:.18}));
+      }
+      g.appendChild(el('rect', {x:x0, y:y0, width:w, height:h, rx:9, fill:'var(--paper2)',
+        opacity: dimL?.3:1, stroke: on?KINDS[p.kind].c:'var(--line)', 'stroke-width': on?1.6:.8}));
+      g.appendChild(svgText('text', {x:px, y:py+4.2, 'text-anchor':'middle',
+        fill: on?KINDS[p.kind].c:'var(--muted)', 'font-size':11.5, 'font-weight': on?700:400,
+        opacity: dimL?.4:1}, p.label));
+      EDGE_HITS.push({x0:x0-6, y0:y0-6, x1:x0+w+6, y1:y0+h+6, lx:px, ly:py,
+        from:r.from, to:r.to, label:p.label, kind:p.kind});
+      break;
+    }
+  });
+}
+
+function drawNode(g, n){
+  const c = n.c, fp = focusPair;
+  const inPair = fp && (c.id===fp.from || c.id===fp.to);
+  const on = inPair;
+  const dim = fp && !inPair;
+  g.appendChild(el('rect', {x:n.x, y:n.y, width:n.w, height:n.h, rx:n.h/2,
+    fill: on?'var(--ink)':'var(--card)', stroke: on?'var(--ink)':'var(--line)',
+    'stroke-width': inPair?2.6:1.3, opacity: dim?.3:1}));
+  g.appendChild(svgText('text', {x:n.x+n.w/2, y:n.y+n.h/2+5, 'text-anchor':'middle',
+    fill: on?'var(--paper)':(dim?'#BBB2A4':'var(--ink)'), 'font-size':13.5, 'font-weight':600,
+    opacity: dim?.6:1}, shortOf(c)));
+}
+
+// ══════════════════════════════════════════════ 视图变换（相机 / 缩放平移）
+const vp = document.getElementById('vp'), zoomer = document.getElementById('zoomer');
+let z = {s:1, x:0, y:0};
+function applyZoom(){
+  zoomer.style.transform = `translate(${z.x}px,${z.y}px) scale(${z.s})`;
+  updateChips();
+}
+function zoomAt(factor, cx, cy){
+  const ns = Math.max(.5, Math.min(2.4, z.s*factor));
+  const k = ns/z.s;
+  z.x = cx - (cx - z.x)*k; z.y = cy - (cy - z.y)*k; z.s = ns; applyZoom();
+}
+function resetZoom(){ z = {s:1,x:0,y:0}; applyZoom(); }
+
+// 内容坐标 → 屏幕坐标（相对视口）
+const toScreen = (x,y) => ({x: x*z.s + z.x, y: y*z.s + z.y});
+
+// 相机缓动到目标
+let raf = null;
+function animateTo(target, ms=380){
+  cancelAnimationFrame(raf);
+  const from = {...z}, t0 = performance.now();
+  const ease = t => 1 - Math.pow(1-t, 3);
+  (function step(now){
+    const t = Math.min(1, (now-t0)/ms), e = ease(t);
+    z.s = from.s + (target.s-from.s)*e;
+    z.x = from.x + (target.x-from.x)*e;
+    z.y = from.y + (target.y-from.y)*e;
+    applyZoom();
+    if(t < 1) raf = requestAnimationFrame(step);
+  })(t0);
+}
+
+// ══════════════════════════════════════════════ A：把两端 + 标签拉进视野
+function fitEndpoints(hit){
+  const a = VIEW.all.find(n=>n.c.id===hit.from), b = VIEW.all.find(n=>n.c.id===hit.to);
+  const pad = 56;
+  const x0 = Math.min(a.x, b.x, hit.lx-30), x1 = Math.max(a.x+a.w, b.x+b.w, hit.lx+30);
+  const y0 = Math.min(a.y, b.y, hit.ly-14), y1 = Math.max(a.y+a.h, b.y+b.h, hit.ly+14);
+  const vw = vp.clientWidth, vh = vp.clientHeight;
+  let s = Math.min((vw-2*pad)/(x1-x0), (vh-2*pad)/(y1-y0), 1.6);
+  const READABLE = 0.62;              // 低于这个缩放，字就看不清了
+  oliveTooFar = s < READABLE;
+  s = Math.max(s, READABLE);
+  const cx = (x0+x1)/2, cy = (y0+y1)/2;
+  animateTo({s, x: vw/2 - cx*s, y: vh/2 - cy*s});
+  return {tooFar: oliveTooFar};
+}
+let oliveTooFar = false;
+
+// ══════════════════════════════════════════════ B：关系卡
+const cardEl = document.createElement('div');
+cardEl.className = 'relcard'; cardEl.style.display = 'none';
+vp.appendChild(cardEl);
+
+function showCard(hit, aBox, bBox){
+  const active = focusPair;
+  const kind = active ? active.kind : hit.kind;
+  const fromC = B.characters.find(c=>c.id===hit.from), toC = B.characters.find(c=>c.id===hit.to);
+  const rel = B.relations.find(r=>(r.from===hit.from&&r.to===hit.to)||(r.from===hit.to&&r.to===hit.from));
+  const label = (rel && phaseOf(rel, chapter)?.label) || hit.label;
+  const note = rel ? rel.note : '';
+  cardEl.innerHTML = `
+    <span class="x" id="cardX">✕</span>
+    <div class="k" style="color:${KINDS[active?active.kind:hit.kind].c}">
+      <span class="dot" style="background:${KINDS[active?active.kind:hit.kind].c}"></span>${label}</div>
+    <div class="pair">
+      <span class="l">${shortOf(fromC)}</span>
+      <span class="conn" style="background:${KINDS[active?active.kind:hit.kind].c}"></span>
+      <span class="l">${shortOf(toC)}</span>
+    </div>
+    ${note ? `<div class="note">${note}</div>` : ''}
+    <div class="acts">
+      <button data-go="${hit.from}">看 ${shortOf(fromC)}</button>
+      <button class="primary" data-go="${hit.to}">看 ${shortOf(toC)}</button>
+    </div>`;
+  cardEl.style.display = 'block';
+  cardEl.querySelector('#cardX').onclick = clearFocus;
+  cardEl.querySelectorAll('[data-go]').forEach(b=>{
+    b.onclick = ()=>{ const id=b.dataset.go; const n=VIEW.all.find(x=>x.c.id===id);
+      focusPair=null; render(); centerOn(n); };
+  });
+  positionCard(hit);
+}
+
+function positionCard(hit){
+  const vw = vp.clientWidth, vh = vp.clientHeight;
+  const cw = cardEl.offsetWidth || 238, chh = cardEl.offsetHeight || 150;
+  // 两个端点在屏幕上的位置（别让卡片压住它们）
+  const boxOf = id => { const n = VIEW.all.find(x=>x.c.id===id);
+    const p = toScreen(n.x, n.y); return {x:p.x, y:p.y, w:n.w*z.s, h:n.h*z.s}; };
+  const boxes = [boxOf(hit.from), boxOf(hit.to)];
+  const overlap = (A,B) => !(A.x+A.w < B.x || A.x > B.x+B.w || A.y+A.h < B.y || A.y > B.y+B.h);
+  const p = toScreen(hit.lx, hit.ly);
+  const cands = [
+    {left: p.x-cw/2, top: p.y-chh-16},     // 标签上方
+    {left: p.x-cw/2, top: p.y+16},         // 标签下方
+    {left: p.x-cw/2, top: vh-chh-12},      // 贴底
+    {left: p.x-cw/2, top: 12},             // 贴顶
+  ];
+  const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
+  for(const c of cands){
+    const L = clamp(c.left, 8, vw-cw-8), T = clamp(c.top, 8, vh-chh-8);
+    if(!boxes.some(b => overlap({x:L,y:T,w:cw,h:chh}, b))){ cardEl.style.left=L+'px'; cardEl.style.top=T+'px'; return; }
+  }
+  const L = clamp(cands[0].left, 8, vw-cw-8), T = clamp(cands[2].top, 8, vh-chh-8);
+  cardEl.style.left = L+'px'; cardEl.style.top = T+'px';
+}
+
+// ══════════════════════════════════════════════ C：边缘胶签
+const chipTop = document.getElementById('chipTop'), chipBot = document.getElementById('chipBot');
+function updateChips(){
+  const fp = focusPair;
+  if(!fp || mode==='A' || mode==='B'){ hideChips(); return; }
+  const a = VIEW.all.find(n=>n.c.id===fp.from), b = VIEW.all.find(n=>n.c.id===fp.to);
+  const hit = EDGE_HITS.find(h=>h.from===fp.from && h.to===fp.to) || {lx:W/2};
+  const x = Math.max(80, Math.min(vp.clientWidth-80, toScreen(hit.lx,0).x));
+  const vh = vp.clientHeight;
+  const outside = (n) => {
+    const t = toScreen(n.x, n.y), bo = toScreen(n.x+n.w, n.y+n.h);
+    return bo.y < 0 || t.y > vh;
+  };
+  // 上面那个（y 更小的）
+  const [up, dn] = (ctr(a).y <= ctr(b).y) ? [a,b] : [b,a];
+  if(outside(up)){ chipTop.style.display='flex'; chipTop.style.left = x+'px';
+    chipTop.innerHTML = `<span class="ar">↑</span>${shortOf(up.c)}`; }
+  else chipTop.style.display='none';
+  if(outside(dn)){ chipBot.style.display='flex'; chipBot.style.left = x+'px';
+    chipBot.innerHTML = `<span class="ar">↓</span>${shortOf(dn.c)}`; }
+  else chipBot.style.display='none';
+}
+function hideChips(){ chipTop.style.display='none'; chipBot.style.display='none'; }
+chipTop.onclick = ()=>{ const n=VIEW.all.find(x=>x.c.id===focusPair.from); centerOn(n); };
+chipBot.onclick = ()=>{ const n=VIEW.all.find(x=>x.c.id===focusPair.to); centerOn(n); };
+
+function centerOn(n){
+  const vw = vp.clientWidth, vh = vp.clientHeight;
+  animateTo({s: Math.max(z.s,1), x: vw/2 - (n.x+n.w/2)*Math.max(z.s,1),
+                       y: vh/2 - (n.y+n.h/2)*Math.max(z.s,1)});
+}
+
+// ══════════════════════════════════════════════ 交互
+function hitTest(x, y){
+  return EDGE_HITS.find(h => x>=h.x0 && x<=h.x1 && y>=h.y0 && y<=h.y1);
+}
+
+function layout(){
+  EDGE_HITS = [];
+  zoomer.innerHTML = '';
+  zoomer.appendChild(renderSVG());
+  applyZoom();
+}
+
+function render(){
+  layout();
+  if(focusPair) applyFocus(true);
+}
+
+function clearFocus(){
+  focusPair = null;
+  cardEl.style.display='none';
+  hideChips();
+  render();
+}
+
+function applyFocus(isClick){
+  const hit = EDGE_HITS.find(h=>h.from===focusPair.from && h.to===focusPair.to);
+  if(!hit) return;
+  const a = VIEW.all.find(n=>n.c.id===focusPair.from), b = VIEW.all.find(n=>n.c.id===focusPair.to);
+  focusPair.kind = hit.kind;
+  const m = mode;
+  if(m==='A'){ cardEl.style.display='none'; fitEndpoints(hit); }
+  else if(m==='B'){ showCard(hit); }
+  else if(m==='C'){ /* 不动相机 */ }
+  else { // ABC
+    const r = fitEndpoints(hit);
+    showCard(hit);
+    // 太远说明相机缩过头了：改成只显示边缘胶签，不硬拉
+    if(r.tooFar){ resetZoom(); }
+  }
+  if(m!=='B' && m!=='ABC') cardEl.style.display='none';
+  updateChips();
+}
+
+// 拖动 / 滚轮
+(function(){
+  let drag=null;
+  vp.addEventListener('pointerdown', e=>{
+    if(e.target.classList.contains('relcard') || e.target.closest('.relcard')) return;
+    drag = {x:e.clientX, y:e.clientY, sx:z.x, sy:z.y, moved:false};
+    vp.setPointerCapture(e.pointerId);
+  });
+  vp.addEventListener('pointermove', e=>{
+    if(!drag) return;
+    const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    if(Math.abs(dx)+Math.abs(dy) > 6) drag.moved = true;
+    z.x = drag.sx+dx; z.y = drag.sy+dy; applyZoom();
+  });
+  vp.addEventListener('pointerup', e=>{
+    if(!drag) return;
+    const wasMoved = drag.moved; drag = null;
+    if(wasMoved) return;
+    // 点一下：命中标签？
+    const r = vp.getBoundingClientRect();
+    const sx = e.clientX - r.left, sy = e.clientY - r.top;
+    const cx = (sx - z.x)/z.s, cy = (sy - z.y)/z.s;
+    const hit = hitTest(cx, cy);
+    if(!hit){ if(focusPair) clearFocus(); return; }
+    const same = focusPair && focusPair.from===hit.from && focusPair.to===hit.to;
+    focusPair = same ? null : {from:hit.from, to:hit.to, kind:hit.kind};
+    if(!focusPair){ clearFocus(); return; }
+    render(); applyFocus(true);
+  });
+  vp.addEventListener('wheel', e=>{
+    e.preventDefault();
+    const r = vp.getBoundingClientRect();
+    zoomAt(e.deltaY<0?1.1:1/1.1, e.clientX-r.left, e.clientY-r.top);
+  }, {passive:false});
+})();
+
+// 模式切换
+document.querySelectorAll('#mode button').forEach(b=>{
+  b.classList.toggle('on', b.dataset.m===mode);
+  b.onclick = ()=>{ mode = b.dataset.m;
+    document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on', x===b));
+    const hit = focusPair && EDGE_HITS.find(h=>h.from===focusPair.from&&h.to===focusPair.to);
+    cardEl.style.display='none'; hideChips();
+    if(!focusPair){ resetZoom(); return; }
+    if(hit) applyFocus(true);
+  };
+});
+document.getElementById('reset').onclick = ()=>{ resetZoom(); };
+
+// 章节
+document.getElementById('ch').oninput = e=>{ chapter=+e.target.value; focusPair=null;
+  cardEl.style.display='none'; hideChips(); document.getElementById('chv').textContent=chapter; render(); };
+document.getElementById('ch').value = chapter;
+
+// 说明
+const MODE_DOC = {
+  A:'<b>A 相机拉近</b>：点标签后，动画把两个端点 + 标签一起拉进视野。<br><span style="color:#A09484">缺点：两端离得远（比如第 1 章的人 ↔ 第 9 章的人）时，要缩到很小才放得下，字会糊——所以有个「最小可读缩放」，缩到 62% 就不再缩了。</span>',
+  B:'<b>B 关系卡</b>：点标签弹一张小卡，直接写「谁 ── 谁」+ 一句话说明。<br><span style="color:#A09484">名字是文字，不受视野影响——端点即使在屏幕外也一眼看清谁和谁。这是解决你痛点的主力方案。</span>',
+  C:'<b>C 边缘胶签</b>：端点不在屏幕里时，在视口上/下边缘贴一个小签（短名 + 箭头），点它滚过去。<br><span style="color:#A09484">保留「人在哪个方向」的感觉。单独用信息不够，适合跟 A 或 B 搭。</span>',
+  ABC:'<b>A+B+C 组合</b>：能放进视野就用相机拉近（A），同时弹关系卡（B）；两端太远放不下时，不硬缩，改用边缘胶签（C）指方向。<br><span style="color:#A09484">保底永远是关系卡，所以「谁和谁」一定看得到。</span>'
+};
+document.getElementById('legend').innerHTML = MODE_DOC[mode];
+
+fetch('./weicheng.json').then(r=>{ if(!r.ok) throw 0; return r.json(); })
+  .catch(()=>fetch('../android/app/src/main/assets/weicheng.json').then(r=>r.json()))
+  .then(j=>{ B=j;
+    document.getElementById('legend').innerHTML = MODE_DOC[mode];
+    render();
+    // 可选：?z=1.8 起始缩放（方便在 PC 上模拟「端点出屏」）
+    const iz = parseFloat(Q.get('z'));
+    if(iz && iz>0){ z.s = iz; z.x = vp.clientWidth/2 - (W/2)*iz; z.y = 30; applyZoom(); }
+    // 若带 ?pair=from,to，自动聚焦
+    const pr = Q.get('pair');
+    if(pr && pr.includes(',')){
+      const [f,t] = pr.split(',');
+      const hit = EDGE_HITS.find(h=>h.from===f&&h.to===t);
+      if(hit){ focusPair = {from:f, to:t, kind:hit.kind}; render(); applyFocus(true); }
+      else { const dbg=document.getElementById('legend');
+        dbg.textContent = '⚠ 找不到可聚焦的标签（'+f+','+t+'），本页可见标签数='+EDGE_HITS.length; }
+    }
+  })
+  .catch(e=>{ document.getElementById('legend').textContent = '数据加载失败：'+e; });
+</script>
+</body></html>

@@ -1,0 +1,1491 @@
+{
+ "title": "围城",
+ "author": "钱钟书",
+ "chapters": [
+  {
+   "index": 1,
+   "title": "第一章"
+  },
+  {
+   "index": 2,
+   "title": "第二章"
+  },
+  {
+   "index": 3,
+   "title": "第三章"
+  },
+  {
+   "index": 4,
+   "title": "第四章"
+  },
+  {
+   "index": 5,
+   "title": "第五章"
+  },
+  {
+   "index": 6,
+   "title": "第六章"
+  },
+  {
+   "index": 7,
+   "title": "第七章"
+  },
+  {
+   "index": 8,
+   "title": "第八章"
+  },
+  {
+   "index": 9,
+   "title": "第九章"
+  }
+ ],
+ "stages": [
+  {
+   "index": 1,
+   "title": "归国船上",
+   "sub": "第1章"
+  },
+  {
+   "index": 2,
+   "title": "家乡 · 岳家",
+   "sub": "第2章"
+  },
+  {
+   "index": 3,
+   "title": "上海 · 苏家",
+   "sub": "第3-4章"
+  },
+  {
+   "index": 4,
+   "title": "赴三闾大学",
+   "sub": "第5章"
+  },
+  {
+   "index": 5,
+   "title": "三闾大学",
+   "sub": "第6-7章"
+  },
+  {
+   "index": 6,
+   "title": "婚后 · 上海",
+   "sub": "第8-9章"
+  }
+ ],
+ "characters": [
+  {
+   "id": "fang",
+   "names": [
+    "方鸿渐",
+    "鸿渐"
+   ],
+   "revealAt": 1,
+   "stage": 1,
+   "role": "主角",
+   "tag": "假文凭归国，优柔",
+   "summary": "留学归国的青年，克莱登大学的文凭是买来的。嘴利心软，凡事犹豫，最怕把话说清楚。",
+   "byChapter": [
+    {
+     "at": 1,
+     "text": "在法国邮船上与鲍小姐往来，同船还有苏文纨。"
+    },
+    {
+     "at": 2,
+     "text": "回乡见过父母，回上海住进周家，在点金银行挂职。"
+    },
+    {
+     "at": 3,
+     "text": "常去苏家，遇上唐晓芙，也结下赵辛楣这个「情敌」。"
+    },
+    {
+     "at": 5,
+     "text": "与赵辛楣等人同赴三闾大学，路上吃了不少苦。"
+    },
+    {
+     "at": 7,
+     "text": "被学校解聘，与孙柔嘉一同离开。"
+    },
+    {
+     "at": 9,
+     "text": "婚后争吵不断，最后孙柔嘉离家。"
+    }
+   ],
+   "short": "鸿渐"
+  },
+  {
+   "id": "bao",
+   "names": [
+    "鲍小姐"
+   ],
+   "revealAt": 1,
+   "stage": 1,
+   "role": "同船归国的留学生",
+   "tag": "船上的一段艳遇",
+   "summary": "从法国回国的船上认识的女子，说话直白，行事大胆。船到香港，她自有未婚夫来接。",
+   "byChapter": [
+    {
+     "at": 1,
+     "text": "船上与方鸿渐往来密切，下船后各走各路。"
+    }
+   ]
+  },
+  {
+   "id": "su",
+   "names": [
+    "苏文纨",
+    "文纨"
+   ],
+   "revealAt": 1,
+   "stage": 1,
+   "role": "留法文学博士",
+   "tag": "被人追着，也追着人",
+   "summary": "方鸿渐的大学同学，出身官宦人家，学问好，说话总要占个上风。她享受被追，却挑不出一个真喜欢的。",
+   "byChapter": [
+    {
+     "at": 1,
+     "text": "与方鸿渐同船归国，一路不冷不热。"
+    },
+    {
+     "at": 3,
+     "text": "在上海与方鸿渐来往，把表妹唐晓芙也拉进来。"
+    },
+    {
+     "at": 4,
+     "text": "月夜一吻之后被方鸿渐婉拒，转而挑拨他与唐晓芙。"
+    },
+    {
+     "at": 5,
+     "text": "嫁给诗人曹元朗。"
+    }
+   ],
+   "short": "文纨"
+  },
+  {
+   "id": "fanfu",
+   "names": [
+    "方遯翁",
+    "遯翁"
+   ],
+   "revealAt": 2,
+   "stage": 2,
+   "role": "方鸿渐之父",
+   "tag": "旧式乡绅，要体面",
+   "summary": "江南乡绅，讲规矩、爱体面，对儿子的婚事和差事都有一套自己的主张。",
+   "byChapter": [
+    {
+     "at": 2,
+     "text": "儿子回国，摆酒、祭祖，一样不能少。"
+    },
+    {
+     "at": 9,
+     "text": "对这门亲事一直不满意，觉得丢了方家的脸。"
+    }
+   ],
+   "short": "遯翁"
+  },
+  {
+   "id": "fangmu",
+   "names": [
+    "方母"
+   ],
+   "revealAt": 2,
+   "stage": 2,
+   "role": "方鸿渐之母",
+   "tag": "护着儿子，也挑媳妇",
+   "summary": "疼儿子，但对媳妇处处看不惯，婆媳之间的摩擦多半从她这里起。",
+   "byChapter": [
+    {
+     "at": 9,
+     "text": "与孙柔嘉日渐不和，见面就有话。"
+    }
+   ]
+  },
+  {
+   "id": "pengtu",
+   "names": [
+    "方鹏图"
+   ],
+   "revealAt": 2,
+   "stage": 2,
+   "role": "方家二弟",
+   "tag": "弟弟，成家早",
+   "summary": "方鸿渐的弟弟，早已成家，在家里说话有分量。",
+   "byChapter": [],
+   "short": "鹏图"
+  },
+  {
+   "id": "fengyi",
+   "names": [
+    "方凤仪"
+   ],
+   "revealAt": 2,
+   "stage": 2,
+   "role": "方家三弟",
+   "tag": "弟弟",
+   "summary": "方鸿渐的三弟，年纪最小。",
+   "byChapter": [],
+   "short": "凤仪"
+  },
+  {
+   "id": "zhou",
+   "names": [
+    "周经理"
+   ],
+   "revealAt": 2,
+   "stage": 2,
+   "role": "点金银行经理",
+   "tag": "出钱供他留学的准岳父",
+   "summary": "方鸿渐未过门妻子的父亲。女儿早亡，他把筹备婚礼的钱拿出来供方鸿渐出国，回国后又让他在自己银行里挂职。",
+   "byChapter": [
+    {
+     "at": 2,
+     "text": "把方鸿渐安置进点金银行，也安置在自己家里。"
+    },
+    {
+     "at": 4,
+     "text": "两家渐渐生分，方鸿渐搬了出去。"
+    }
+   ]
+  },
+  {
+   "id": "zhoutai",
+   "names": [
+    "周太太"
+   ],
+   "revealAt": 2,
+   "stage": 2,
+   "role": "周经理之妻",
+   "tag": "准岳母",
+   "summary": "待方鸿渐客客气气，但终究是隔了一层。",
+   "byChapter": []
+  },
+  {
+   "id": "zhoushu",
+   "names": [
+    "周小姐"
+   ],
+   "revealAt": 2,
+   "stage": 2,
+   "role": "方鸿渐的未婚妻",
+   "tag": "未过门就病故",
+   "summary": "方鸿渐少年时由家里做主定下的未婚妻，未及成婚便病故。",
+   "byChapter": [
+    {
+     "at": 2,
+     "text": "人已不在，却是方鸿渐出国留学和进银行的由头。"
+    }
+   ]
+  },
+  {
+   "id": "tang",
+   "names": [
+    "唐晓芙",
+    "晓芙"
+   ],
+   "revealAt": 3,
+   "stage": 3,
+   "role": "苏文纨的表妹",
+   "tag": "方鸿渐真正动心的人",
+   "summary": "苏文纨的表妹，二十出头，笑起来眼睛弯。她和方鸿渐彼此有意，最后被一场误会拆开。",
+   "byChapter": [
+    {
+     "at": 3,
+     "text": "经表姐介绍认识方鸿渐，两人通信来往。"
+    },
+    {
+     "at": 4,
+     "text": "听了表姐的话，与方鸿渐一刀两断。"
+    }
+   ],
+   "short": "晓芙"
+  },
+  {
+   "id": "zhao",
+   "names": [
+    "赵辛楣",
+    "辛楣"
+   ],
+   "revealAt": 3,
+   "stage": 3,
+   "role": "苏文纨的青梅竹马",
+   "tag": "从情敌变成朋友",
+   "summary": "出身世家，留学美国，脾气直爽，一心追苏文纨。看清苏文纨的心不在自己身上后，反把方鸿渐当成了朋友。",
+   "byChapter": [
+    {
+     "at": 3,
+     "text": "处处和方鸿渐较劲，以为他抢了苏文纨。"
+    },
+    {
+     "at": 5,
+     "text": "和方鸿渐同行去三闾大学，路上成了交心的朋友。"
+    },
+    {
+     "at": 7,
+     "text": "与汪太太的暧昧被撞破，连夜离开三闾大学，去了重庆。"
+    },
+    {
+     "at": 8,
+     "text": "荐方鸿渐进报馆做事。"
+    }
+   ],
+   "short": "辛楣"
+  },
+  {
+   "id": "cao",
+   "names": [
+    "曹元朗"
+   ],
+   "revealAt": 3,
+   "stage": 3,
+   "role": "诗人",
+   "tag": "娶了苏文纨",
+   "summary": "剑桥回来的诗人，写新诗，爱自夸。后来娶了苏文纨。",
+   "byChapter": [
+    {
+     "at": 4,
+     "text": "向苏文纨求婚成功。"
+    }
+   ],
+   "short": "元朗"
+  },
+  {
+   "id": "chu",
+   "names": [
+    "褚慎明"
+   ],
+   "revealAt": 3,
+   "stage": 3,
+   "role": "闭门自修的哲学家",
+   "tag": "沙龙上的清谈客",
+   "summary": "爱谈哲学，自称和几位名人吃过饭。说话绕，句句留给自己体面。",
+   "byChapter": [
+    {
+     "at": 3,
+     "text": "在苏家客厅谈天，和方鸿渐话不投机。"
+    }
+   ],
+   "short": "慎明"
+  },
+  {
+   "id": "dong",
+   "names": [
+    "董斜川"
+   ],
+   "revealAt": 3,
+   "stage": 3,
+   "role": "诗人，赵辛楣的朋友",
+   "tag": "出口就是旧诗",
+   "summary": "出身书香门第，做过驻外参赞，谈诗论词最在行，也最看不起新派。",
+   "byChapter": [],
+   "short": "斜川"
+  },
+  {
+   "id": "shen",
+   "names": [
+    "沈太太"
+   ],
+   "revealAt": 3,
+   "stage": 3,
+   "role": "苏文纨的女友",
+   "tag": "饭局上的常客",
+   "summary": "苏文纨圈子里的女友，饭局、牌局都少不了她。",
+   "byChapter": []
+  },
+  {
+   "id": "zhang",
+   "names": [
+    "张吉民",
+    "Jimmy"
+   ],
+   "revealAt": 3,
+   "stage": 3,
+   "role": "花旗洋行买办",
+   "tag": "爱听人叫他 Jimmy",
+   "summary": "在洋行做买办，喜欢别人叫他洋名，饭桌上爱显摆。",
+   "byChapter": [],
+   "short": "吉民"
+  },
+  {
+   "id": "li",
+   "names": [
+    "李梅亭",
+    "梅亭"
+   ],
+   "revealAt": 5,
+   "stage": 4,
+   "role": "三闾大学训导长",
+   "tag": "一路算计的人",
+   "summary": "去三闾大学路上同行，行李里藏着西药，一路盘算着怎么赚回来。到了学校做了训导长，最爱拿规矩压人。",
+   "byChapter": [
+    {
+     "at": 5,
+     "text": "与方鸿渐、赵辛楣一路同行，处处计较。"
+    },
+    {
+     "at": 7,
+     "text": "抓住方鸿渐房里一本书做文章。"
+    }
+   ],
+   "short": "梅亭"
+  },
+  {
+   "id": "gu",
+   "names": [
+    "顾尔谦"
+   ],
+   "revealAt": 5,
+   "stage": 4,
+   "role": "三闾大学副教授",
+   "tag": "附和、奉承、不担事",
+   "summary": "一路附和别人，最会说自己不争气。行李少，话多，事不担。",
+   "byChapter": [
+    {
+     "at": 5,
+     "text": "同去三闾大学，和李梅亭搭伙，被方鸿渐看轻。"
+    }
+   ],
+   "short": "尔谦"
+  },
+  {
+   "id": "sun",
+   "names": [
+    "孙柔嘉",
+    "柔嘉"
+   ],
+   "revealAt": 5,
+   "stage": 4,
+   "role": "三闾大学英语助教",
+   "tag": "看着温顺，主意最正",
+   "summary": "同行去三闾大学的女助教，看着怯生生，其实心里有数，凡事都算得清楚。",
+   "byChapter": [
+    {
+     "at": 5,
+     "text": "路上与方鸿渐、赵辛楣同行。"
+    },
+    {
+     "at": 7,
+     "text": "与方鸿渐订婚，一同离开三闾大学。"
+    },
+    {
+     "at": 8,
+     "text": "在香港与方鸿渐结婚，回到上海。"
+    },
+    {
+     "at": 9,
+     "text": "为家务、为亲戚、为钱争吵，最后离家。"
+    }
+   ],
+   "short": "柔嘉"
+  },
+  {
+   "id": "hou",
+   "names": [
+    "侯营长"
+   ],
+   "revealAt": 5,
+   "stage": 4,
+   "role": "路上遇到的军官",
+   "tag": "半路截了车",
+   "summary": "一行人南下途中遇到的军官，占了他们的车，气势压人。",
+   "byChapter": [
+    {
+     "at": 5,
+     "text": "在途中截走汽车，让一行人吃尽苦头。"
+    }
+   ]
+  },
+  {
+   "id": "mei",
+   "names": [
+    "王美玉"
+   ],
+   "revealAt": 5,
+   "stage": 4,
+   "role": "鹰潭旅馆的女人",
+   "tag": "旅馆里的人物",
+   "summary": "鹰潭小镇旅馆里的人物，消息灵通，什么都敢说。",
+   "byChapter": [
+    {
+     "at": 5,
+     "text": "一行人在鹰潭投宿时遇见。"
+    }
+   ],
+   "short": "美玉"
+  },
+  {
+   "id": "gao",
+   "names": [
+    "高松年"
+   ],
+   "revealAt": 6,
+   "stage": 5,
+   "role": "三闾大学校长",
+   "tag": "道貌岸然的老手",
+   "summary": "研究生物的校长，讲起话来一套一套，办起事来滴水不漏。用人、压人、和稀泥，都是行家。",
+   "byChapter": [
+    {
+     "at": 6,
+     "text": "把方鸿渐从教授降成副教授。"
+    },
+    {
+     "at": 7,
+     "text": "与汪太太关系暧昧，生怕别人知道。"
+    }
+   ],
+   "short": "松年"
+  },
+  {
+   "id": "wang",
+   "names": [
+    "汪处厚"
+   ],
+   "revealAt": 6,
+   "stage": 5,
+   "role": "三闾大学中文系主任",
+   "tag": "靠关系谋来的位子",
+   "summary": "官场失意转到学界，靠亲戚的关系坐上中文系主任，最怕别人不认他的资历。",
+   "byChapter": [
+    {
+     "at": 6,
+     "text": "想拉方鸿渐、赵辛楣入自己的圈子。"
+    }
+   ],
+   "short": "处厚"
+  },
+  {
+   "id": "wangtai",
+   "names": [
+    "汪太太"
+   ],
+   "revealAt": 6,
+   "stage": 5,
+   "role": "汪处厚之妻",
+   "tag": "学校里的风波中心",
+   "summary": "比丈夫年轻许多，会做人也会做戏。赵辛楣、高松年都与她走得近。",
+   "byChapter": [
+    {
+     "at": 7,
+     "text": "与赵辛楣的往来被撞破。"
+    }
+   ]
+  },
+  {
+   "id": "liu",
+   "names": [
+    "刘东方"
+   ],
+   "revealAt": 6,
+   "stage": 5,
+   "role": "三闾大学外文系主任",
+   "tag": "和韩学愈水火不容",
+   "summary": "外文系主任，与历史系的韩学愈明争暗斗，两人谁也不服谁。",
+   "byChapter": [
+    {
+     "at": 6,
+     "text": "想把妹妹许给方鸿渐。"
+    }
+   ],
+   "short": "东方"
+  },
+  {
+   "id": "liuxiao",
+   "names": [
+    "刘小姐"
+   ],
+   "revealAt": 6,
+   "stage": 5,
+   "role": "刘东方的妹妹",
+   "tag": "被哥哥张罗着相亲",
+   "summary": "刘东方的妹妹，被哥哥当作拉拢方鸿渐的一步棋。",
+   "byChapter": []
+  },
+  {
+   "id": "han",
+   "names": [
+    "韩学愈"
+   ],
+   "revealAt": 6,
+   "stage": 5,
+   "role": "三闾大学历史系主任",
+   "tag": "同款假文凭",
+   "summary": "说话木讷、心里精明的历史系主任，文凭也是从同一个地方买来的，因此格外忌惮方鸿渐。",
+   "byChapter": [
+    {
+     "at": 6,
+     "text": "发现方鸿渐也是「克莱登大学」出身，彼此心照不宣。"
+    }
+   ],
+   "short": "学愈"
+  },
+  {
+   "id": "hantai",
+   "names": [
+    "韩太太"
+   ],
+   "revealAt": 6,
+   "stage": 5,
+   "role": "韩学愈之妻",
+   "tag": "被说成是美国人",
+   "summary": "白俄出身，丈夫对外称她是美国人，好让她进学校教英文。",
+   "byChapter": []
+  },
+  {
+   "id": "lu",
+   "names": [
+    "陆子潇"
+   ],
+   "revealAt": 6,
+   "stage": 5,
+   "role": "三闾大学历史系教授",
+   "tag": "爱吹嘘，也爱告状",
+   "summary": "喜欢拿大人物的来信向人炫耀，暗恋孙柔嘉而不得，转手就把方鸿渐房里的一本书报了上去。",
+   "byChapter": [
+    {
+     "at": 7,
+     "text": "把方鸿渐房里的书报到训导长处。"
+    }
+   ],
+   "short": "子潇"
+  },
+  {
+   "id": "fan",
+   "names": [
+    "范懿",
+    "范小姐"
+   ],
+   "revealAt": 6,
+   "stage": 5,
+   "role": "三闾大学女生指导",
+   "tag": "暗恋赵辛楣",
+   "summary": "女生指导，热心、话密，喜欢传别人的事，也一心盼着赵辛楣多看她两眼。",
+   "byChapter": []
+  },
+  {
+   "id": "suntai",
+   "names": [
+    "孙太太"
+   ],
+   "revealAt": 8,
+   "stage": 6,
+   "role": "孙柔嘉的姑母",
+   "tag": "看不上这个侄女婿",
+   "summary": "在香港的姑母，有钱有主意。孙柔嘉的婚事、工作都有她的影子，对方鸿渐从来没好脸。",
+   "byChapter": [
+    {
+     "at": 8,
+     "text": "在香港为侄女操办婚事。"
+    },
+    {
+     "at": 9,
+     "text": "当着方鸿渐的面数落他没出息。"
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": "fang",
+   "to": "bao",
+   "phases": [
+    {
+     "at": 1,
+     "label": "往来",
+     "type": "露水情人",
+     "kind": "love"
+    },
+    {
+     "at": 2,
+     "label": "散",
+     "type": "露水情人",
+     "kind": "neutral"
+    }
+   ],
+   "note": "船上的短暂亲密，下船即止。"
+  },
+  {
+   "from": "fang",
+   "to": "su",
+   "phases": [
+    {
+     "at": 3,
+     "label": "单恋",
+     "type": "同学，单恋",
+     "kind": "love"
+    },
+    {
+     "at": 4,
+     "label": "被拒",
+     "type": "被婉拒",
+     "kind": "bad"
+    },
+    {
+     "at": 5,
+     "label": "旧同学",
+     "type": "旧同学",
+     "kind": "neutral"
+    }
+   ],
+   "note": "苏文纨对方鸿渐若即若离，方鸿渐始终没敢接。"
+  },
+  {
+   "from": "fang",
+   "to": "tang",
+   "phases": [
+    {
+     "at": 3,
+     "label": "有意",
+     "type": "恋爱未成",
+     "kind": "love"
+    },
+    {
+     "at": 4,
+     "label": "断了",
+     "type": "被表姐拆散",
+     "kind": "bad"
+    }
+   ],
+   "note": "两人彼此有意，最后被苏文纨一句话拆开。"
+  },
+  {
+   "from": "fang",
+   "to": "zhao",
+   "phases": [
+    {
+     "at": 3,
+     "label": "情敌",
+     "type": "情敌",
+     "kind": "bad"
+    },
+    {
+     "at": 5,
+     "label": "挚友",
+     "type": "一路同行",
+     "kind": "friend"
+    },
+    {
+     "at": 8,
+     "label": "推荐",
+     "type": "朋友",
+     "kind": "friend"
+    }
+   ],
+   "note": "起初以为方鸿渐抢人，后来一路同行成了朋友，还替他介绍了报馆的差事。"
+  },
+  {
+   "from": "zhao",
+   "to": "su",
+   "phases": [
+    {
+     "at": 3,
+     "label": "苦追",
+     "type": "青梅竹马",
+     "kind": "love"
+    },
+    {
+     "at": 5,
+     "label": "放手",
+     "type": "单恋落空",
+     "kind": "neutral"
+    }
+   ],
+   "note": "赵辛楣一心追苏文纨，苏文纨从不松口。"
+  },
+  {
+   "from": "su",
+   "to": "tang",
+   "phases": [
+    {
+     "at": 3,
+     "label": "表姐妹",
+     "type": "亲戚",
+     "kind": "kin"
+    }
+   ],
+   "note": "苏文纨把表妹唐晓芙介绍进了这个圈子。"
+  },
+  {
+   "from": "su",
+   "to": "cao",
+   "phases": [
+    {
+     "at": 3,
+     "label": "求婚",
+     "type": "追求者",
+     "kind": "love"
+    },
+    {
+     "at": 4,
+     "label": "夫妻",
+     "type": "成婚",
+     "kind": "kin"
+    }
+   ],
+   "note": "苏文纨最后嫁给了诗人曹元朗。"
+  },
+  {
+   "from": "chu",
+   "to": "su",
+   "phases": [
+    {
+     "at": 3,
+     "label": "沙龙常客",
+     "type": "熟人",
+     "kind": "friend"
+    }
+   ],
+   "note": "常在苏家客厅清谈。"
+  },
+  {
+   "from": "chu",
+   "to": "fang",
+   "phases": [
+    {
+     "at": 3,
+     "label": "话不投机",
+     "type": "不合",
+     "kind": "bad"
+    }
+   ],
+   "note": "两人谈哲学谈崩，彼此看不上。"
+  },
+  {
+   "from": "dong",
+   "to": "zhao",
+   "phases": [
+    {
+     "at": 3,
+     "label": "朋友",
+     "type": "旧交",
+     "kind": "friend"
+    }
+   ],
+   "note": "赵辛楣圈子里的朋友。"
+  },
+  {
+   "from": "dong",
+   "to": "chu",
+   "phases": [
+    {
+     "at": 4,
+     "label": "同席",
+     "type": "饭局之交",
+     "kind": "friend"
+    }
+   ],
+   "note": "常在同一个饭局上碰面。"
+  },
+  {
+   "from": "shen",
+   "to": "su",
+   "phases": [
+    {
+     "at": 3,
+     "label": "女友",
+     "type": "闺中往来",
+     "kind": "friend"
+    }
+   ],
+   "note": "苏文纨圈子里的女友。"
+  },
+  {
+   "from": "zhang",
+   "to": "su",
+   "phases": [
+    {
+     "at": 3,
+     "label": "熟人",
+     "type": "洋行买办与苏家",
+     "kind": "neutral"
+    }
+   ],
+   "note": "饭局上认识的熟人。"
+  },
+  {
+   "from": "fang",
+   "to": "fanfu",
+   "phases": [
+    {
+     "at": 2,
+     "label": "父子",
+     "type": "父子",
+     "kind": "kin"
+    }
+   ],
+   "note": "父亲要他体面，他要自己自在。"
+  },
+  {
+   "from": "fang",
+   "to": "fangmu",
+   "phases": [
+    {
+     "at": 2,
+     "label": "母子",
+     "type": "母子",
+     "kind": "kin"
+    }
+   ],
+   "note": "母亲疼他，也替他挑媳妇的不是。"
+  },
+  {
+   "from": "fanfu",
+   "to": "fangmu",
+   "phases": [
+    {
+     "at": 2,
+     "label": "夫妻",
+     "type": "夫妻",
+     "kind": "kin"
+    }
+   ],
+   "note": "方家老两口。"
+  },
+  {
+   "from": "fang",
+   "to": "pengtu",
+   "phases": [
+    {
+     "at": 2,
+     "label": "兄弟",
+     "type": "兄弟",
+     "kind": "kin"
+    }
+   ],
+   "note": "二弟。"
+  },
+  {
+   "from": "fang",
+   "to": "fengyi",
+   "phases": [
+    {
+     "at": 2,
+     "label": "兄弟",
+     "type": "兄弟",
+     "kind": "kin"
+    }
+   ],
+   "note": "三弟。"
+  },
+  {
+   "from": "fang",
+   "to": "zhou",
+   "phases": [
+    {
+     "at": 2,
+     "label": "准翁婿",
+     "type": "出资人",
+     "kind": "kin"
+    },
+    {
+     "at": 4,
+     "label": "生分",
+     "type": "搬出周家",
+     "kind": "neutral"
+    }
+   ],
+   "note": "周经理拿女儿的嫁妆钱供他留学，又给他差事。"
+  },
+  {
+   "from": "zhou",
+   "to": "zhoushu",
+   "phases": [
+    {
+     "at": 2,
+     "label": "父女",
+     "type": "父女",
+     "kind": "kin"
+    }
+   ],
+   "note": "女儿早亡。"
+  },
+  {
+   "from": "zhou",
+   "to": "zhoutai",
+   "phases": [
+    {
+     "at": 2,
+     "label": "夫妻",
+     "type": "夫妻",
+     "kind": "kin"
+    }
+   ],
+   "note": "周家老两口。"
+  },
+  {
+   "from": "zhoutai",
+   "to": "zhoushu",
+   "phases": [
+    {
+     "at": 2,
+     "label": "母女",
+     "type": "母女",
+     "kind": "kin"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "fang",
+   "to": "zhoushu",
+   "phases": [
+    {
+     "at": 2,
+     "label": "未婚夫妻",
+     "type": "未过门",
+     "kind": "love"
+    }
+   ],
+   "note": "人未过门便病故，方鸿渐的留学全由这场婚约而来。"
+  },
+  {
+   "from": "li",
+   "to": "gu",
+   "phases": [
+    {
+     "at": 5,
+     "label": "搭伙",
+     "type": "同路人",
+     "kind": "friend"
+    }
+   ],
+   "note": "路上结伴，一起算计同行的人。"
+  },
+  {
+   "from": "fang",
+   "to": "li",
+   "phases": [
+    {
+     "at": 5,
+     "label": "龃龉",
+     "type": "同路",
+     "kind": "bad"
+    },
+    {
+     "at": 7,
+     "label": "打压",
+     "type": "上下级",
+     "kind": "bad"
+    }
+   ],
+   "note": "一路同去三闾大学，处处不对付，后来李梅亭做了训导长更压他一头。"
+  },
+  {
+   "from": "fang",
+   "to": "gu",
+   "phases": [
+    {
+     "at": 5,
+     "label": "同行",
+     "type": "看轻",
+     "kind": "bad"
+    }
+   ],
+   "note": "方鸿渐看不上顾尔谦的奉承。"
+  },
+  {
+   "from": "hou",
+   "to": "li",
+   "phases": [
+    {
+     "at": 5,
+     "label": "截车",
+     "type": "半路冲突",
+     "kind": "bad"
+    }
+   ],
+   "note": "侯营长占了他们的车，一行人吃了大亏。"
+  },
+  {
+   "from": "mei",
+   "to": "fang",
+   "phases": [
+    {
+     "at": 5,
+     "label": "投宿",
+     "type": "一面之缘",
+     "kind": "neutral"
+    }
+   ],
+   "note": "鹰潭旅馆里碰上的人物。"
+  },
+  {
+   "from": "zhao",
+   "to": "sun",
+   "phases": [
+    {
+     "at": 5,
+     "label": "照应",
+     "type": "半开玩笑的长辈",
+     "kind": "friend"
+    }
+   ],
+   "note": "赵辛楣一路上照应孙柔嘉，还常拿她和方鸿渐开玩笑。"
+  },
+  {
+   "from": "fang",
+   "to": "sun",
+   "phases": [
+    {
+     "at": 5,
+     "label": "同行",
+     "type": "初识",
+     "kind": "neutral"
+    },
+    {
+     "at": 7,
+     "label": "订婚",
+     "type": "在三闾大学",
+     "kind": "love"
+    },
+    {
+     "at": 8,
+     "label": "夫妻",
+     "type": "在香港成婚",
+     "kind": "kin"
+    },
+    {
+     "at": 9,
+     "label": "吵翻",
+     "type": "婚姻破裂",
+     "kind": "bad"
+    }
+   ],
+   "note": "在三闾大学走近，离开后结婚，婚后争吵不休。"
+  },
+  {
+   "from": "gao",
+   "to": "zhao",
+   "phases": [
+    {
+     "at": 6,
+     "label": "师生",
+     "type": "校长请他出山",
+     "kind": "friend"
+    }
+   ],
+   "note": "高松年是赵辛楣的老师，力邀他到三闾大学。"
+  },
+  {
+   "from": "gao",
+   "to": "li",
+   "phases": [
+    {
+     "at": 6,
+     "label": "老友",
+     "type": "聘为训导长",
+     "kind": "friend"
+    }
+   ],
+   "note": "高松年把李梅亭安排成代理训导长。"
+  },
+  {
+   "from": "gao",
+   "to": "wang",
+   "phases": [
+    {
+     "at": 6,
+     "label": "校长与主任",
+     "type": "上下级",
+     "kind": "friend"
+    }
+   ],
+   "note": "汪处厚的位子离不开高松年的默许。"
+  },
+  {
+   "from": "gao",
+   "to": "wangtai",
+   "phases": [
+    {
+     "at": 6,
+     "label": "暧昧",
+     "type": "私情",
+     "kind": "love"
+    },
+    {
+     "at": 7,
+     "label": "遮掩",
+     "type": "私情",
+     "kind": "neutral"
+    }
+   ],
+   "note": "校长与汪太太的关系，是学校里不能说的秘密。"
+  },
+  {
+   "from": "zhao",
+   "to": "wangtai",
+   "phases": [
+    {
+     "at": 6,
+     "label": "往来",
+     "type": "主客",
+     "kind": "neutral"
+    },
+    {
+     "at": 7,
+     "label": "暧昧",
+     "type": "事发即走",
+     "kind": "love"
+    }
+   ],
+   "note": "事情撞破，赵辛楣连夜离开三闾大学。"
+  },
+  {
+   "from": "wang",
+   "to": "wangtai",
+   "phases": [
+    {
+     "at": 6,
+     "label": "夫妻",
+     "type": "老夫少妻",
+     "kind": "kin"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "han",
+   "to": "fang",
+   "phases": [
+    {
+     "at": 6,
+     "label": "同款文凭",
+     "type": "心照不宣",
+     "kind": "bad"
+    },
+    {
+     "at": 7,
+     "label": "提防",
+     "type": "各怀鬼胎",
+     "kind": "bad"
+    }
+   ],
+   "note": "两人买的是同一所「大学」的文凭，谁也拆穿不了谁。"
+  },
+  {
+   "from": "han",
+   "to": "liu",
+   "phases": [
+    {
+     "at": 6,
+     "label": "暗斗",
+     "type": "系主任之争",
+     "kind": "bad"
+    }
+   ],
+   "note": "两个系主任谁也不服谁。"
+  },
+  {
+   "from": "liu",
+   "to": "liuxiao",
+   "phases": [
+    {
+     "at": 6,
+     "label": "兄妹",
+     "type": "兄妹",
+     "kind": "kin"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "liu",
+   "to": "fang",
+   "phases": [
+    {
+     "at": 6,
+     "label": "结亲",
+     "type": "拉拢",
+     "kind": "neutral"
+    },
+    {
+     "at": 7,
+     "label": "没成",
+     "type": "拉拢落空",
+     "kind": "neutral"
+    }
+   ],
+   "note": "刘东方想把妹妹许给方鸿渐。"
+  },
+  {
+   "from": "liuxiao",
+   "to": "fang",
+   "phases": [
+    {
+     "at": 6,
+     "label": "相亲",
+     "type": "被安排",
+     "kind": "neutral"
+    }
+   ],
+   "note": "一场没成的相亲。"
+  },
+  {
+   "from": "lu",
+   "to": "sun",
+   "phases": [
+    {
+     "at": 6,
+     "label": "暗恋",
+     "type": "求之不得",
+     "kind": "love"
+    },
+    {
+     "at": 7,
+     "label": "告发",
+     "type": "暗恋成怨",
+     "kind": "bad"
+    }
+   ],
+   "note": "陆子潇喜欢孙柔嘉，孙柔嘉不理会。"
+  },
+  {
+   "from": "fan",
+   "to": "zhao",
+   "phases": [
+    {
+     "at": 6,
+     "label": "暗恋",
+     "type": "追而不得",
+     "kind": "love"
+    },
+    {
+     "at": 7,
+     "label": "落空",
+     "type": "落空",
+     "kind": "neutral"
+    }
+   ],
+   "note": "范小姐一心盼着赵辛楣。"
+  },
+  {
+   "from": "lu",
+   "to": "fang",
+   "phases": [
+    {
+     "at": 7,
+     "label": "告发",
+     "type": "构陷",
+     "kind": "bad"
+    }
+   ],
+   "note": "陆子潇把方鸿渐房里的一本书报到训导长处。"
+  },
+  {
+   "from": "han",
+   "to": "hantai",
+   "phases": [
+    {
+     "at": 6,
+     "label": "夫妻",
+     "type": "夫妻",
+     "kind": "kin"
+    }
+   ],
+   "note": "妻子是白俄，被丈夫说成美国人。"
+  },
+  {
+   "from": "sun",
+   "to": "suntai",
+   "phases": [
+    {
+     "at": 8,
+     "label": "姑侄",
+     "type": "亲戚",
+     "kind": "kin"
+    }
+   ],
+   "note": "孙柔嘉在香港的姑母，替她张罗婚事和工作。"
+  },
+  {
+   "from": "suntai",
+   "to": "fang",
+   "phases": [
+    {
+     "at": 8,
+     "label": "看不上",
+     "type": "岳家与女婿",
+     "kind": "bad"
+    },
+    {
+     "at": 9,
+     "label": "数落",
+     "type": "岳家与女婿",
+     "kind": "bad"
+    }
+   ],
+   "note": "姑母当着面数落方鸿渐没出息。"
+  },
+  {
+   "from": "fangmu",
+   "to": "sun",
+   "phases": [
+    {
+     "at": 8,
+     "label": "客气",
+     "type": "婆媳",
+     "kind": "neutral"
+    },
+    {
+     "at": 9,
+     "label": "不和",
+     "type": "婆媳",
+     "kind": "bad"
+    }
+   ],
+   "note": "婆媳见面就有话，谁也不让谁。"
+  },
+  {
+   "from": "fanfu",
+   "to": "sun",
+   "phases": [
+    {
+     "at": 9,
+     "label": "公媳",
+     "type": "不满意这门亲",
+     "kind": "bad"
+    }
+   ],
+   "note": "方遯翁觉得这门亲事丢了体面。"
+  },
+  {
+   "from": "gao",
+   "to": "liu",
+   "phases": [
+    {
+     "at": 6,
+     "label": "上下级",
+     "type": "校长与外文系主任",
+     "kind": "friend"
+    }
+   ],
+   "note": "刘东方是高松年手下最会看风向的一个。"
+  },
+  {
+   "from": "han",
+   "to": "lu",
+   "phases": [
+    {
+     "at": 6,
+     "label": "同系上下级",
+     "type": "系主任与教授",
+     "kind": "friend"
+    }
+   ],
+   "note": "陆子潇在历史系，归韩学愈管。"
+  },
+  {
+   "from": "fan",
+   "to": "wangtai",
+   "phases": [
+    {
+     "at": 6,
+     "label": "同事",
+     "type": "女生指导与系主任太太",
+     "kind": "friend"
+    }
+   ],
+   "note": "范懿最爱上汪家串门，也最爱把汪家的事说出去。"
+  }
+ ],
+ "id": "weicheng",
+ "version": 2,
+ "updatedAt": "2026-12-09"
+}
