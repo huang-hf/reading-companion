@@ -148,14 +148,12 @@ python3 tools/pack_book.py android/app/src/main/assets/weicheng.json \
 ## 六、自己重新编译
 
 ```bash
-# 需要 JDK 17+ 和 Android SDK（或直接装 Android Studio）
-cd android
-./gradlew assembleDebug
+export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+export ANDROID_HOME=$HOME/android-sdk
+~/android-dev/gradle-8.9/bin/gradle assembleDebug
 ```
 
-产物：`android/app/build/outputs/apk/debug/app-debug.apk`
-
-也可以直接用 Android Studio 打开 `android/` 目录。
+产物：`app/build/outputs/apk/debug/app-debug.apk`
 
 ## 六·五、出一个不联网的离线包
 
@@ -168,7 +166,7 @@ cd android
 # 2. 改个包名后缀，两个包可以同时装
 #    app/build.gradle.kts 的 defaultConfig 里加 applicationIdSuffix = ".offline"
 # 3. 打包
-./gradlew assembleDebug
+~/android-dev/gradle-8.9/bin/gradle assembleDebug
 ```
 
 验证（应该看不到 INTERNET）：

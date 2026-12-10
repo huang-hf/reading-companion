@@ -277,7 +277,7 @@ OCR 只认字面。"他"、"她"、"那个男人"、"母亲"这类代词认不�
 
 **待办**：用户选定方案后，把该布局实装进 `GraphView.kt`（同时加双指缩放 + 顶部「−/＋/复位」）。
 HTML 文件同时放在 `tools/`（源）和 `demo/`（局域网可访问）。局域网 IP 会变，
-用 `ipconfig getifaddr en0` 查当前地址，当前是 `http://<你的局域网IP>:8777/graph-designs.html`。
+用 `ipconfig getifaddr en0` 查当前地址，当前是 `http://192.168.1.13:8777/graph-designs.html`。
 
 **已定案（2026-12-09）**：用户选定 **① 阶段泳道**，已实装进 `GraphView.kt`：
 - 6 个阶段圆角卡片、每行 3 人、人物按关系条数排；短名（`Character.short`，20 人）。
@@ -371,11 +371,30 @@ HTML 文件同时放在 `tools/`（源）和 `demo/`（局域网可访问）。�
 - 长按菜单加「悬浮球回到默认位置」：清掉记录 + 重挂球，兜底用。
 - 拖拽是移动、短按是识别、长按是菜单，三者判定不变。
 
-**同批修掉**：`MainActivity.kt` 里「填测试地址」用的局域网 IP 从 `<局域网IP>` 换成
-`<局域网IP>`（家庭 DHCP 换网段了）。文档里也改成「用 `ipconfig getifaddr en0` 随时查」，
+**同批修掉**：`MainActivity.kt` 里「填测试地址」用的局域网 IP 从 `192.168.110.126` 换成
+`192.168.1.13`（家庭 DHCP 换网段了）。文档里也改成「用 `ipconfig getifaddr en0` 随时查」，
 不再写死。
 
 ### 8.5 其他待验证
 
 - 微信读书正文窗口是否 `FLAG_SECURE`（M0 未验证，见第七节）
 - 竖排 / 图片扫描版 PDF 无法用 ML Kit 直接识别
+
+---
+
+## 九、开源（2026-12-10）
+
+仓库：**https://github.com/huang-hf/reading-companion**（MIT）
+
+- 项目定名 **读书伴侣 / reading-companion**（仓库 slug）。
+- 只发布「能开源的那部分」：`android/`（App 主体，含自绘关系图）、`data/`（数据包 + 格式）、
+  `preview/`（浏览器设计稿与三套关系图预览）、`tools/`（制书脚本）、`docs/`（本规格 + 截图）。
+- **排除**（留在本地）：50MB 的 APK、几十张实验截图、`personal-agent-memory/`、
+  以及含真实凭据的代理配置（`clash-mobile.yaml` / `hkt-hy2.yaml`）。
+- 发布前全量扫过 IP / 密钥 / 口令，工程代码内无敏感信息；内网 IP 统一泛化。
+- 配了 GitHub Actions（`.github/workflows/android.yml`）自动编 debug APK；
+  用 runner 预装的 Android SDK（`setup-android@v3` 会调已被移除的 `sdkmanager tools`，会失败）。
+- Release `v0.1` 附了 debug 签名的 `reading-companion-v0.1.apk`。
+- `UpdateChecker.kt` 的 `REPO` 已指向 `huang-hf/reading-companion`；
+  `OSS_BASE` / `GITEE_BASE` 仍留空（有桶/镜像再填）。
+- 待办：更新包签名校验（现在是「谁能推源，谁就能改所有用户看到的关系」）。

@@ -30,8 +30,8 @@ import java.util.concurrent.TimeUnit
  */
 object UpdateChecker {
 
-    // TODO 换成你自己的仓库：GitHub 的 "用户名/仓库名"
-    private const val REPO = "OWNER/REPO"
+    // 数据托管仓库：GitHub 的 "用户名/仓库名"（jsDelivr / raw 都基于它拼地址）
+    private const val REPO = "huang-hf/reading-companion"
 
     // TODO 有对象存储之后填这里，例如
     // "https://shuzhongren-data.oss-cn-hangzhou.aliyuncs.com"
