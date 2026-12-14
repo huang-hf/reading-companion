@@ -45,6 +45,7 @@ class Book(
     val updatedAt: String,
     val title: String,
     val author: String,
+    val translator: String,
     val chapters: List<Chapter>,
     val stages: List<Stage>,
     val characters: List<Character>,
@@ -66,7 +67,7 @@ class Book(
         relations.filter { (it.from == id || it.to == id) && it.at(ch) != null }
 
     companion object {
-        fun loadFromAssets(assets: AssetManager, name: String = "weicheng.json"): Book =
+        fun loadFromAssets(assets: AssetManager, name: String = "books/weicheng.json"): Book =
             parse(assets.open(name).bufferedReader().use { it.readText() })
 
         fun parse(text: String): Book {
@@ -170,6 +171,7 @@ class Book(
                 updatedAt = root.optString("updatedAt", ""),
                 title = root.optString("title", ""),
                 author = root.optString("author", ""),
+                translator = root.optString("translator", ""),
                 chapters = chapters,
                 stages = stages,
                 characters = chars,

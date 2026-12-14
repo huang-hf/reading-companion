@@ -1,0 +1,1644 @@
+{
+ "id": "zhigeniao",
+ "title": "杀死一只知更鸟",
+ "author": "哈珀·李",
+ "translator": "李育超",
+ "version": 1,
+ "updatedAt": "2026-12-14",
+ "chapters": [
+  {
+   "index": 1,
+   "title": "第一章"
+  },
+  {
+   "index": 2,
+   "title": "第二章"
+  },
+  {
+   "index": 3,
+   "title": "第三章"
+  },
+  {
+   "index": 4,
+   "title": "第四章"
+  },
+  {
+   "index": 5,
+   "title": "第五章"
+  },
+  {
+   "index": 6,
+   "title": "第六章"
+  },
+  {
+   "index": 7,
+   "title": "第七章"
+  },
+  {
+   "index": 8,
+   "title": "第八章"
+  },
+  {
+   "index": 9,
+   "title": "第九章"
+  },
+  {
+   "index": 10,
+   "title": "第十章"
+  },
+  {
+   "index": 11,
+   "title": "第十一章"
+  },
+  {
+   "index": 12,
+   "title": "第十二章"
+  },
+  {
+   "index": 13,
+   "title": "第十三章"
+  },
+  {
+   "index": 14,
+   "title": "第十四章"
+  },
+  {
+   "index": 15,
+   "title": "第十五章"
+  },
+  {
+   "index": 16,
+   "title": "第十六章"
+  },
+  {
+   "index": 17,
+   "title": "第十七章"
+  },
+  {
+   "index": 18,
+   "title": "第十八章"
+  },
+  {
+   "index": 19,
+   "title": "第十九章"
+  },
+  {
+   "index": 20,
+   "title": "第二十章"
+  },
+  {
+   "index": 21,
+   "title": "第二十一章"
+  },
+  {
+   "index": 22,
+   "title": "第二十二章"
+  },
+  {
+   "index": 23,
+   "title": "第二十三章"
+  },
+  {
+   "index": 24,
+   "title": "第二十四章"
+  },
+  {
+   "index": 25,
+   "title": "第二十五章"
+  },
+  {
+   "index": 26,
+   "title": "第二十六章"
+  },
+  {
+   "index": 27,
+   "title": "第二十七章"
+  },
+  {
+   "index": 28,
+   "title": "第二十八章"
+  },
+  {
+   "index": 29,
+   "title": "第二十九章"
+  },
+  {
+   "index": 30,
+   "title": "第三十章"
+  },
+  {
+   "index": 31,
+   "title": "第三十一章"
+  }
+ ],
+ "stages": [
+  {
+   "index": 1,
+   "title": "梅科姆的夏天",
+   "sub": "第 1—3 章"
+  },
+  {
+   "index": 2,
+   "title": "树洞与怪邻居",
+   "sub": "第 4—8 章"
+  },
+  {
+   "index": 3,
+   "title": "父亲的枪与老太太",
+   "sub": "第 9—11 章"
+  },
+  {
+   "index": 4,
+   "title": "开庭之前",
+   "sub": "第 12—16 章"
+  },
+  {
+   "index": 5,
+   "title": "庭审",
+   "sub": "第 17—21 章"
+  },
+  {
+   "index": 6,
+   "title": "余波与万圣夜",
+   "sub": "第 22—31 章"
+  }
+ ],
+ "characters": [
+  {
+   "id": "atticus",
+   "names": [
+    "阿迪克斯·芬奇",
+    "阿迪克斯",
+    "阿蒂克斯·芬奇",
+    "阿蒂克斯",
+    "阿提克斯"
+   ],
+   "revealAt": 1,
+   "stage": 1,
+   "role": "父亲 · 律师",
+   "tag": "话不多，腰杆直",
+   "summary": "梅科姆镇的律师，独自带着一双儿女。他不爱说教，遇事先想别人的处境；接下一桩没人愿接的案子，全镇的闲话都落到他家门口。",
+   "byChapter": [
+    {
+     "at": 1,
+     "text": "在门廊上看报，孩子围着他转。"
+    },
+    {
+     "at": 9,
+     "text": "接下为汤姆辩护的案子，被人当面骂。"
+    },
+    {
+     "at": 10,
+     "text": "一枪撂倒疯狗，孩子才知道他年轻时是神枪手。"
+    },
+    {
+     "at": 15,
+     "text": "夜里守在监狱门口，挡住一伙人。"
+    },
+    {
+     "at": 21,
+     "text": "官司输了，他说还要上诉。"
+    },
+    {
+     "at": 31,
+     "text": "在布·拉德利的床边道谢。"
+    }
+   ],
+   "short": "阿迪克斯"
+  },
+  {
+   "id": "scout",
+   "names": [
+    "斯库特·芬奇",
+    "斯库特",
+    "斯科特",
+    "琼·露易丝·芬奇",
+    "琼·露易丝"
+   ],
+   "revealAt": 1,
+   "stage": 1,
+   "role": "叙述者 · 女儿",
+   "tag": "假小子，爱较真",
+   "summary": "故事由她讲出来。六岁上学，打架不含糊，遇到想不通的事非要问到底。父亲教她一句话：先站到别人的鞋子里走一走。",
+   "byChapter": [
+    {
+     "at": 1,
+     "text": "和杰姆、迪尔一起琢磨拉德利家的怪人。"
+    },
+    {
+     "at": 2,
+     "text": "第一天上学就跟老师闹别扭。"
+    },
+    {
+     "at": 9,
+     "text": "因为父亲替黑人辩护，在学校挨了骂。"
+    },
+    {
+     "at": 15,
+     "text": "一句话把围在监狱外的男人说散了。"
+    },
+    {
+     "at": 31,
+     "text": "在拉德利家门口，第一次站到布的角度看整条街。"
+    }
+   ],
+   "short": "斯库特"
+  },
+  {
+   "id": "jem",
+   "names": [
+    "杰姆·芬奇",
+    "杰姆",
+    "杰里米·阿蒂克斯·芬奇",
+    "杰里米"
+   ],
+   "revealAt": 1,
+   "stage": 1,
+   "role": "哥哥",
+   "tag": "先长大的那个",
+   "summary": "斯库特的哥哥。起初跟着妹妹疯，后来个子高了、脾气也硬了，开始明白大人世界的难看，也学会把话咽下去。",
+   "byChapter": [
+    {
+     "at": 1,
+     "text": "带迪尔去摸拉德利家的房子。"
+    },
+    {
+     "at": 7,
+     "text": "在树洞里捡到第一件小礼物。"
+    },
+    {
+     "at": 11,
+     "text": "被杜博斯太太支使着念书，直到她去世。"
+    },
+    {
+     "at": 22,
+     "text": "输了官司后整夜睡不着。"
+    },
+    {
+     "at": 28,
+     "text": "万圣夜被人打断了胳膊。"
+    }
+   ],
+   "short": "杰姆"
+  },
+  {
+   "id": "calpurnia",
+   "names": [
+    "卡波妮",
+    "卡尔珀尼亚"
+   ],
+   "revealAt": 1,
+   "stage": 1,
+   "role": "芬奇家的管家",
+   "tag": "管家，也是长辈",
+   "summary": "芬奇家的黑人管家，一手把两个孩子带大。话少手快，管规矩的时候不留情面，护着孩子的时候也不含糊。",
+   "byChapter": [
+    {
+     "at": 1,
+     "text": "喊孩子们回家吃饭。"
+    },
+    {
+     "at": 12,
+     "text": "带斯库特和杰姆去自己的教堂。"
+    },
+    {
+     "at": 21,
+     "text": "在法庭外守着两个孩子。"
+    }
+   ],
+   "short": "卡波妮"
+  },
+  {
+   "id": "dill",
+   "names": [
+    "迪尔",
+    "迪儿",
+    "查尔斯·贝克·哈里斯",
+    "查尔斯·贝克"
+   ],
+   "revealAt": 1,
+   "stage": 1,
+   "role": "夏天来的男孩",
+   "tag": "小个子，大主意",
+   "summary": "每年夏天来姨妈家住的男孩，个头小，嘴皮子利索，满脑子冒险。对拉德利家的怪人最上头。",
+   "byChapter": [
+    {
+     "at": 1,
+     "text": "提议去引怪人出来。"
+    },
+    {
+     "at": 5,
+     "text": "和斯库特、杰姆排戏、钻轮胎。"
+    },
+    {
+     "at": 14,
+     "text": "跑出家门，躲在斯库特床底下。"
+    },
+    {
+     "at": 22,
+     "text": "在法庭外哭了一场。"
+    }
+   ],
+   "short": "迪尔"
+  },
+  {
+   "id": "maudie",
+   "names": [
+    "莫迪小姐",
+    "莫迪",
+    "阿特金森小姐"
+   ],
+   "revealAt": 1,
+   "stage": 2,
+   "role": "邻居",
+   "tag": "种花，也说实话",
+   "summary": "街对面的邻居，爱侍弄花草，说话直。火灾烧了房子也不太当回事，对阿迪克斯家的孩子一向公道。",
+   "byChapter": [
+    {
+     "at": 1,
+     "text": "在门廊上跟孩子们闲扯。"
+    },
+    {
+     "at": 8,
+     "text": "房子着了火，她照样张罗救火。"
+    },
+    {
+     "at": 22,
+     "text": "跟斯库特讲镇上人心里那点别扭。"
+    }
+   ],
+   "short": "莫迪"
+  },
+  {
+   "id": "rachel",
+   "names": [
+    "雷切尔小姐",
+    "雷切尔",
+    "哈弗福德小姐"
+   ],
+   "revealAt": 1,
+   "stage": 2,
+   "role": "迪尔的姨妈",
+   "tag": "隔壁房东",
+   "summary": "迪尔的姨妈，家里有间空房租给外地来的人，迪尔年年夏天住过来。",
+   "byChapter": [
+    {
+     "at": 1,
+     "text": "隔着篱笆跟孩子们打招呼。"
+    }
+   ],
+   "short": "雷切尔"
+  },
+  {
+   "id": "stephanie",
+   "names": [
+    "斯蒂芬妮小姐",
+    "斯蒂芬妮",
+    "克劳福德小姐"
+   ],
+   "revealAt": 1,
+   "stage": 2,
+   "role": "街坊",
+   "tag": "镇上的消息站",
+   "summary": "镇上最爱说话的人，谁家的事都能讲出三个版本，关于拉德利家的传闻多半从她这儿来。",
+   "byChapter": [
+    {
+     "at": 1,
+     "text": "把怪人的故事讲给孩子们听。"
+    }
+   ],
+   "short": "斯蒂芬妮"
+  },
+  {
+   "id": "boo",
+   "names": [
+    "布·拉德利",
+    "阿瑟·拉德利",
+    "怪人拉德利",
+    "拉德利家的怪人"
+   ],
+   "revealAt": 1,
+   "stage": 2,
+   "role": "怪邻居",
+   "tag": "十七年没出门",
+   "summary": "拉德利家的儿子，少年时惹过事被关在家里，从此再没在街上露过面。孩子们怕他，也在树洞里收到过他的礼物。",
+   "byChapter": [
+    {
+     "at": 1,
+     "text": "被说成夜里出来张望的怪人。"
+    },
+    {
+     "at": 7,
+     "text": "把礼物留在树洞里。"
+    },
+    {
+     "at": 8,
+     "text": "趁火灾给斯库特披上毯子。"
+    },
+    {
+     "at": 28,
+     "text": "出手救了两个孩子。"
+    }
+   ],
+   "short": "布"
+  },
+  {
+   "id": "nathan",
+   "names": [
+    "内森·拉德利",
+    "内森"
+   ],
+   "revealAt": 1,
+   "stage": 2,
+   "role": "布·拉德利的哥哥",
+   "tag": "替弟弟挡着世界",
+   "summary": "布·拉德利的哥哥。父亲死后回来管家，把弟弟关得更紧，连树洞都用水泥封了。",
+   "byChapter": [
+    {
+     "at": 1,
+     "text": "被父亲关在家里，很少在人前露面。"
+    },
+    {
+     "at": 7,
+     "text": "用水泥把树洞封死。"
+    }
+   ],
+   "short": "内森"
+  },
+  {
+   "id": "avery",
+   "names": [
+    "埃弗里先生",
+    "埃弗里"
+   ],
+   "revealAt": 6,
+   "stage": 2,
+   "role": "邻居",
+   "tag": "半夜从火场爬出来",
+   "summary": "街坊里的老头，火灾那晚从楼上爬窗逃生，让孩子们看了半宿热闹。",
+   "byChapter": [
+    {
+     "at": 6,
+     "text": "在火场里爬窗翻栏杆。"
+    }
+   ],
+   "short": "埃弗里"
+  },
+  {
+   "id": "dubose",
+   "names": [
+    "杜博斯太太",
+    "杜博斯"
+   ],
+   "revealAt": 1,
+   "stage": 3,
+   "role": "街尾的老太太",
+   "tag": "骂人，也硬气",
+   "summary": "街尾的老太太，坐在轮椅上骂街，谁路过都要挨几句。她病重时让杰姆念书给她听，最后把吗啡戒了。",
+   "byChapter": [
+    {
+     "at": 1,
+     "text": "被划在孩子们的活动边界之外。"
+    },
+    {
+     "at": 11,
+     "text": "在病中让杰姆念书，咽气前戒掉了吗啡。"
+    }
+   ],
+   "short": "杜博斯"
+  },
+  {
+   "id": "caroline",
+   "names": [
+    "卡罗琳小姐",
+    "卡罗琳"
+   ],
+   "revealAt": 2,
+   "stage": 3,
+   "role": "一年级老师",
+   "tag": "新来的老师",
+   "summary": "从外地来的年轻老师，不懂镇上的人情，第一天就跟斯库特较上劲。",
+   "byChapter": [
+    {
+     "at": 2,
+     "text": "第一堂课就罚了斯库特。"
+    }
+   ],
+   "short": "卡罗琳"
+  },
+  {
+   "id": "walter",
+   "names": [
+    "沃尔特·坎宁安",
+    "沃尔特"
+   ],
+   "revealAt": 2,
+   "stage": 3,
+   "role": "同学",
+   "tag": "乡下孩子",
+   "summary": "坎宁安家的孩子，家里穷，交不起学费，用农产品抵账。斯库特请他来家吃饭，闹出一场笑话。",
+   "byChapter": [
+    {
+     "at": 2,
+     "text": "被老师问得答不上话。"
+    },
+    {
+     "at": 3,
+     "text": "在芬奇家吃饭，浇了一盘子糖浆。"
+    }
+   ],
+   "short": "沃尔特"
+  },
+  {
+   "id": "burris",
+   "names": [
+    "伯里斯·尤厄尔",
+    "伯里斯"
+   ],
+   "revealAt": 3,
+   "stage": 3,
+   "role": "同学",
+   "tag": "开学第一天就走",
+   "summary": "尤厄尔家的孩子，开学第一天就来报到，老师问他名字就顶了回去，头上还长着虱子。",
+   "byChapter": [
+    {
+     "at": 3,
+     "text": "顶撞老师后扬长而去。"
+    }
+   ],
+   "short": "伯里斯"
+  },
+  {
+   "id": "cunningham",
+   "names": [
+    "坎宁安先生",
+    "沃尔特·坎宁安先生",
+    "坎宁安"
+   ],
+   "revealAt": 2,
+   "stage": 3,
+   "role": "乡下农户",
+   "tag": "穷人，也是硬骨头",
+   "summary": "沃尔特的父亲，乡下农户。用一车柴火抵律师费，讲究不欠人情；后来跟着一伙人夜里围到监狱外。",
+   "byChapter": [
+    {
+     "at": 2,
+     "text": "让儿子捎话，用农产品付律师费。"
+    },
+    {
+     "at": 15,
+     "text": "夜里带人围在监狱门口，被斯库特说退。"
+    }
+   ],
+   "short": "坎宁安"
+  },
+  {
+   "id": "tom",
+   "names": [
+    "汤姆·鲁滨逊",
+    "汤姆",
+    "鲁滨逊"
+   ],
+   "revealAt": 9,
+   "stage": 5,
+   "role": "被告",
+   "tag": "被诬告的黑人",
+   "summary": "镇上的黑人青年，好心帮尤厄尔家的姑娘干活，反被诬告。左臂有伤，右手使不上力，可陪审团还是判他有罪。",
+   "byChapter": [
+    {
+     "at": 9,
+     "text": "阿迪克斯接下他的案子，镇上议论纷纷。"
+    },
+    {
+     "at": 17,
+     "text": "在庭上说自己是可怜马耶拉才常去帮忙。"
+    },
+    {
+     "at": 21,
+     "text": "被判有罪，随后传来他死在看守所的消息。"
+    }
+   ],
+   "short": "汤姆"
+  },
+  {
+   "id": "bob",
+   "names": [
+    "鲍伯·尤厄尔",
+    "鲍勃·尤厄尔",
+    "鲍伯",
+    "尤厄尔先生"
+   ],
+   "revealAt": 17,
+   "stage": 5,
+   "role": "诬告者",
+   "tag": "把女儿推出去的男人",
+   "summary": "马耶拉的父亲，游手好闲，靠救济过活。为了遮住自家的事，把女儿推上证人席，输了官司后扬言报复。",
+   "byChapter": [
+    {
+     "at": 17,
+     "text": "在庭上把责任全推给汤姆。"
+    },
+    {
+     "at": 22,
+     "text": "当街啐了阿迪克斯一脸。"
+    },
+    {
+     "at": 28,
+     "text": "万圣夜对孩子下手，自己丢了命。"
+    }
+   ],
+   "short": "鲍伯"
+  },
+  {
+   "id": "mayella",
+   "names": [
+    "马耶拉·尤厄尔",
+    "马耶拉",
+    "尤厄尔小姐"
+   ],
+   "revealAt": 17,
+   "stage": 5,
+   "role": "原告",
+   "tag": "被推到台前的姑娘",
+   "summary": "尤厄尔家的大女儿，独自照看一群弟妹。她在庭上指认汤姆，几次被问得说不下去，眼泪和火气一起来。",
+   "byChapter": [
+    {
+     "at": 17,
+     "text": "在证人席上指认汤姆。"
+    }
+   ],
+   "short": "马耶拉"
+  },
+  {
+   "id": "taylor",
+   "names": [
+    "泰勒法官",
+    "泰勒"
+   ],
+   "revealAt": 16,
+   "stage": 4,
+   "role": "法官",
+   "tag": "庭上说了算",
+   "summary": "主持庭审的老法官，脾气随和，法庭上却镇得住场面。他知道这案子的分量，也清楚陪审团会怎么判。",
+   "byChapter": [
+    {
+     "at": 16,
+     "text": "敲下法槌，宣布开庭。"
+    }
+   ],
+   "short": "泰勒"
+  },
+  {
+   "id": "gilmer",
+   "names": [
+    "吉尔默先生",
+    "吉尔默"
+   ],
+   "revealAt": 17,
+   "stage": 5,
+   "role": "公诉人",
+   "tag": "替控方说话",
+   "summary": "县里的公诉律师，问话尖刻，一口一个「小子」，非要把汤姆问垮不可。",
+   "byChapter": [
+    {
+     "at": 17,
+     "text": "在庭上反复盘问汤姆。"
+    }
+   ],
+   "short": "吉尔默"
+  },
+  {
+   "id": "heck",
+   "names": [
+    "赫克·泰特",
+    "海克·泰特",
+    "泰特警长",
+    "泰特"
+   ],
+   "revealAt": 10,
+   "stage": 4,
+   "role": "警长",
+   "tag": "穿靴子的执法人",
+   "summary": "梅科姆的警长，处理疯狗、抓人、看现场，跟阿迪克斯一向对得上话。最后也是他坚持把万圣夜的事说成意外。",
+   "byChapter": [
+    {
+     "at": 10,
+     "text": "把疯狗的事交给阿迪克斯。"
+    },
+    {
+     "at": 17,
+     "text": "第一个在庭上作证。"
+    },
+    {
+     "at": 30,
+     "text": "认定鲍伯是自己倒在自己的刀上。"
+    }
+   ],
+   "short": "泰特"
+  },
+  {
+   "id": "sykes",
+   "names": [
+    "赛克斯牧师",
+    "赛克斯"
+   ],
+   "revealAt": 12,
+   "stage": 4,
+   "role": "牧师",
+   "tag": "黑人教堂的牧师",
+   "summary": "卡波妮教堂的牧师，待两个孩子和气。庭审那天把他们领上黑人看台，让他们坐在自己旁边。",
+   "byChapter": [
+    {
+     "at": 12,
+     "text": "在教堂里招呼两个孩子。"
+    },
+    {
+     "at": 21,
+     "text": "在宣判时低声说「站起来」。"
+    }
+   ],
+   "short": "赛克斯"
+  },
+  {
+   "id": "raymond",
+   "names": [
+    "多尔夫斯·雷蒙德",
+    "雷蒙德先生",
+    "雷蒙德"
+   ],
+   "revealAt": 16,
+   "stage": 4,
+   "role": "镇上的怪人",
+   "tag": "故意让人说闲话",
+   "summary": "镇上白人里少见的怪人，总跟黑人坐在一起，怀里揣个纸袋。其实纸袋里是可乐，他宁愿让人以为他堕落了，也不想解释。",
+   "byChapter": [
+    {
+     "at": 16,
+     "text": "在法庭外跟孩子们搭话。"
+    },
+    {
+     "at": 20,
+     "text": "把纸袋的秘密告诉迪尔。"
+    }
+   ],
+   "short": "雷蒙德"
+  },
+  {
+   "id": "link",
+   "names": [
+    "林克·迪斯",
+    "林克",
+    "迪斯先生"
+   ],
+   "revealAt": 17,
+   "stage": 5,
+   "role": "雇主",
+   "tag": "替汤姆说好话",
+   "summary": "汤姆的雇主，种棉花的。在庭上替汤姆作证，说这小伙子一向老实本分。",
+   "byChapter": [
+    {
+     "at": 17,
+     "text": "出庭证明汤姆的为人。"
+    }
+   ],
+   "short": "林克"
+  },
+  {
+   "id": "gates",
+   "names": [
+    "盖茨小姐",
+    "盖茨"
+   ],
+   "revealAt": 26,
+   "stage": 6,
+   "role": "老师",
+   "tag": "课堂上讲平等",
+   "summary": "斯库特的老师，课上痛骂希特勒，下课后却对镇上的黑人说出另一套话，被斯库特听了个正着。",
+   "byChapter": [
+    {
+     "at": 26,
+     "text": "在时事课上讲平等，散场后换了张脸。"
+    }
+   ],
+   "short": "盖茨"
+  },
+  {
+   "id": "alexandra",
+   "names": [
+    "亚历山德拉姑姑",
+    "亚历山德拉",
+    "芬奇小姐"
+   ],
+   "revealAt": 9,
+   "stage": 3,
+   "role": "姑姑",
+   "tag": "讲体面，讲规矩",
+   "summary": "阿迪克斯的妹妹，看重家族体面，说话做事都有一套规矩。庭审前后搬来同住，跟斯库特处处不对付。",
+   "byChapter": [
+    {
+     "at": 9,
+     "text": "圣诞节带着儿子来串门。"
+    },
+    {
+     "at": 13,
+     "text": "搬进芬奇家，开始管教两个孩子。"
+    },
+    {
+     "at": 24,
+     "text": "在茶会上听到审判的消息，强撑着体面。"
+    }
+   ],
+   "short": "姑姑"
+  },
+  {
+   "id": "jack",
+   "names": [
+    "杰克叔叔",
+    "杰克",
+    "约翰·黑尔·芬奇"
+   ],
+   "revealAt": 9,
+   "stage": 3,
+   "role": "叔叔",
+   "tag": "当医生的弟弟",
+   "summary": "阿迪克斯的弟弟，在波士顿当医生。性子比哥哥急，圣诞节教孩子们打枪，也被斯库特追问得答不上来。",
+   "byChapter": [
+    {
+     "at": 9,
+     "text": "圣诞节教孩子们用枪。"
+    }
+   ],
+   "short": "杰克"
+  },
+  {
+   "id": "francis",
+   "names": [
+    "弗朗西斯",
+    "弗朗西斯·汉考克"
+   ],
+   "revealAt": 9,
+   "stage": 3,
+   "role": "表亲",
+   "tag": "嘴欠的亲戚孩子",
+   "summary": "亚历山德拉的孙子，圣诞节在饭桌上招惹斯库特，挨了一顿揍。",
+   "byChapter": [
+    {
+     "at": 9,
+     "text": "在饭桌上骂斯库特的父亲。"
+    }
+   ],
+   "short": "弗朗西斯"
+  },
+  {
+   "id": "underwood",
+   "names": [
+    "安德伍德先生",
+    "安德伍德"
+   ],
+   "revealAt": 15,
+   "stage": 6,
+   "role": "报馆老板",
+   "tag": "写社论的人",
+   "summary": "《梅科姆论坛报》的老板，平时话不多，庭审后在社论里替汤姆说了几句公道话。",
+   "byChapter": [
+    {
+     "at": 15,
+     "text": "在报馆窗口端着枪，替阿迪克斯压阵。"
+    },
+    {
+     "at": 25,
+     "text": "在社论里写汤姆的死。"
+    }
+   ],
+   "short": "安德伍德"
+  }
+ ],
+ "relations": [
+  {
+   "from": "atticus",
+   "to": "scout",
+   "phases": [
+    {
+     "at": 1,
+     "label": "父女",
+     "type": "单亲父亲与女儿",
+     "kind": "kin"
+    },
+    {
+     "at": 9,
+     "label": "父女",
+     "type": "开始跟她讲原则",
+     "kind": "kin"
+    }
+   ],
+   "note": "他护着她，也从不哄她。"
+  },
+  {
+   "from": "atticus",
+   "to": "jem",
+   "phases": [
+    {
+     "at": 1,
+     "label": "父子",
+     "type": "要求他站直",
+     "kind": "kin"
+    },
+    {
+     "at": 22,
+     "label": "父子",
+     "type": "像大人一样说话",
+     "kind": "kin"
+    }
+   ],
+   "note": "他希望儿子长成能扛事的人。"
+  },
+  {
+   "from": "jem",
+   "to": "scout",
+   "phases": [
+    {
+     "at": 1,
+     "label": "兄妹",
+     "type": "一起疯玩",
+     "kind": "kin"
+    },
+    {
+     "at": 13,
+     "label": "兄妹",
+     "type": "他先长大了",
+     "kind": "kin"
+    }
+   ],
+   "note": "差四岁，小时候黏在一起，后来他开始嫌她烦。"
+  },
+  {
+   "from": "atticus",
+   "to": "calpurnia",
+   "phases": [
+    {
+     "at": 1,
+     "label": "雇佣",
+     "type": "管家，也是家里人",
+     "kind": "friend"
+    }
+   ],
+   "note": "她把芬奇家当成自己家。"
+  },
+  {
+   "from": "calpurnia",
+   "to": "scout",
+   "phases": [
+    {
+     "at": 1,
+     "label": "照看",
+     "type": "管她吃饭穿衣",
+     "kind": "friend"
+    },
+    {
+     "at": 12,
+     "label": "照看",
+     "type": "带她去黑人教堂",
+     "kind": "friend"
+    }
+   ],
+   "note": "斯库特怕她，也离不开她。"
+  },
+  {
+   "from": "calpurnia",
+   "to": "jem",
+   "phases": [
+    {
+     "at": 1,
+     "label": "照看",
+     "type": "从小带大",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "dill",
+   "to": "scout",
+   "phases": [
+    {
+     "at": 1,
+     "label": "玩伴",
+     "type": "夏天才见",
+     "kind": "friend"
+    },
+    {
+     "at": 14,
+     "label": "约定",
+     "type": "孩子气的求婚",
+     "kind": "love"
+    }
+   ],
+   "note": "他每年夏天来，走的时候她总要难过一阵。"
+  },
+  {
+   "from": "dill",
+   "to": "jem",
+   "phases": [
+    {
+     "at": 1,
+     "label": "玩伴",
+     "type": "一起排戏",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "dill",
+   "to": "rachel",
+   "phases": [
+    {
+     "at": 1,
+     "label": "姨甥",
+     "type": "放假来住",
+     "kind": "kin"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "scout",
+   "to": "boo",
+   "phases": [
+    {
+     "at": 1,
+     "label": "传说",
+     "type": "谁也没见过",
+     "kind": "neutral"
+    },
+    {
+     "at": 7,
+     "label": "邻居",
+     "type": "树洞里的礼物",
+     "kind": "friend"
+    },
+    {
+     "at": 28,
+     "label": "救命恩人",
+     "type": "他救了她",
+     "kind": "friend"
+    }
+   ],
+   "note": "从害怕到当面道谢，隔了整整一本书。"
+  },
+  {
+   "from": "jem",
+   "to": "boo",
+   "phases": [
+    {
+     "at": 1,
+     "label": "传说",
+     "type": "谁也没见过",
+     "kind": "neutral"
+    },
+    {
+     "at": 7,
+     "label": "邻居",
+     "type": "树洞里的礼物",
+     "kind": "friend"
+    },
+    {
+     "at": 28,
+     "label": "救命恩人",
+     "type": "他救了他",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "dill",
+   "to": "boo",
+   "phases": [
+    {
+     "at": 1,
+     "label": "传说",
+     "type": "最想引出来的人",
+     "kind": "neutral"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "boo",
+   "to": "nathan",
+   "phases": [
+    {
+     "at": 1,
+     "label": "兄弟",
+     "type": "哥哥替他挡着",
+     "kind": "kin"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "atticus",
+   "to": "maudie",
+   "phases": [
+    {
+     "at": 1,
+     "label": "邻里",
+     "type": "彼此信任",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "scout",
+   "to": "maudie",
+   "phases": [
+    {
+     "at": 1,
+     "label": "邻里",
+     "type": "讲真话的大人",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "atticus",
+   "to": "alexandra",
+   "phases": [
+    {
+     "at": 9,
+     "label": "兄妹",
+     "type": "处事不同",
+     "kind": "kin"
+    },
+    {
+     "at": 13,
+     "label": "兄妹",
+     "type": "她搬来同住",
+     "kind": "kin"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "atticus",
+   "to": "jack",
+   "phases": [
+    {
+     "at": 9,
+     "label": "兄弟",
+     "type": "当医生的弟弟",
+     "kind": "kin"
+    }
+   ],
+   "note": "阿迪克斯的弟弟，在波士顿行医。"
+  },
+  {
+   "from": "scout",
+   "to": "alexandra",
+   "phases": [
+    {
+     "at": 9,
+     "label": "姑侄",
+     "type": "看不惯她",
+     "kind": "neutral"
+    },
+    {
+     "at": 13,
+     "label": "姑侄",
+     "type": "住到一起，摩擦不断",
+     "kind": "neutral"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "jem",
+   "to": "alexandra",
+   "phases": [
+    {
+     "at": 13,
+     "label": "姑侄",
+     "type": "被当成大人",
+     "kind": "kin"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "scout",
+   "to": "francis",
+   "phases": [
+    {
+     "at": 9,
+     "label": "表亲",
+     "type": "互相看不顺眼",
+     "kind": "bad"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "atticus",
+   "to": "tom",
+   "phases": [
+    {
+     "at": 9,
+     "label": "辩护",
+     "type": "接下没人愿接的案子",
+     "kind": "friend"
+    },
+    {
+     "at": 21,
+     "label": "辩护",
+     "type": "败诉后仍要上诉",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "tom",
+   "to": "mayella",
+   "phases": [
+    {
+     "at": 17,
+     "label": "诬告",
+     "type": "被指使指控他",
+     "kind": "bad"
+    }
+   ],
+   "note": "他可怜她，才一次次替她干活。"
+  },
+  {
+   "from": "tom",
+   "to": "bob",
+   "phases": [
+    {
+     "at": 17,
+     "label": "指控",
+     "type": "谎言的源头",
+     "kind": "bad"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "mayella",
+   "to": "bob",
+   "phases": [
+    {
+     "at": 17,
+     "label": "父女",
+     "type": "恐惧与暴力",
+     "kind": "harm"
+    }
+   ],
+   "note": "她怕他，胜过怕法庭。"
+  },
+  {
+   "from": "bob",
+   "to": "atticus",
+   "phases": [
+    {
+     "at": 17,
+     "label": "敌对",
+     "type": "庭上被揭穿",
+     "kind": "bad"
+    },
+    {
+     "at": 22,
+     "label": "报复",
+     "type": "扬言要报复",
+     "kind": "bad"
+    },
+    {
+     "at": 28,
+     "label": "袭击",
+     "type": "对孩子下手",
+     "kind": "harm"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "bob",
+   "to": "scout",
+   "phases": [
+    {
+     "at": 28,
+     "label": "袭击",
+     "type": "万圣夜的黑手",
+     "kind": "harm"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "bob",
+   "to": "jem",
+   "phases": [
+    {
+     "at": 28,
+     "label": "袭击",
+     "type": "打断了他的胳膊",
+     "kind": "harm"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "heck",
+   "to": "atticus",
+   "phases": [
+    {
+     "at": 10,
+     "label": "邻里",
+     "type": "执法上同一阵线",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "taylor",
+   "to": "atticus",
+   "phases": [
+    {
+     "at": 16,
+     "label": "敬重",
+     "type": "法官与律师",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "gilmer",
+   "to": "tom",
+   "phases": [
+    {
+     "at": 17,
+     "label": "公诉",
+     "type": "步步紧逼",
+     "kind": "bad"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "gilmer",
+   "to": "atticus",
+   "phases": [
+    {
+     "at": 17,
+     "label": "对手",
+     "type": "各为其主",
+     "kind": "neutral"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "sykes",
+   "to": "scout",
+   "phases": [
+    {
+     "at": 12,
+     "label": "照看",
+     "type": "让她坐在旁边",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "sykes",
+   "to": "tom",
+   "phases": [
+    {
+     "at": 21,
+     "label": "教友",
+     "type": "一起祈祷",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "raymond",
+   "to": "scout",
+   "phases": [
+    {
+     "at": 16,
+     "label": "善意",
+     "type": "假装堕落的好人",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "raymond",
+   "to": "tom",
+   "phases": [
+    {
+     "at": 16,
+     "label": "同情",
+     "type": "相信他是无辜的",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "link",
+   "to": "tom",
+   "phases": [
+    {
+     "at": 17,
+     "label": "雇主",
+     "type": "替他作证",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "link",
+   "to": "atticus",
+   "phases": [
+    {
+     "at": 17,
+     "label": "支持",
+     "type": "佩服他",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "caroline",
+   "to": "scout",
+   "phases": [
+    {
+     "at": 2,
+     "label": "师生",
+     "type": "第一天就闹别扭",
+     "kind": "neutral"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "gates",
+   "to": "scout",
+   "phases": [
+    {
+     "at": 26,
+     "label": "师生",
+     "type": "课堂上的两面",
+     "kind": "neutral"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "walter",
+   "to": "scout",
+   "phases": [
+    {
+     "at": 2,
+     "label": "同学",
+     "type": "她替他解围",
+     "kind": "friend"
+    },
+    {
+     "at": 3,
+     "label": "同学",
+     "type": "打过架又同桌吃饭",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "cunningham",
+   "to": "atticus",
+   "phases": [
+    {
+     "at": 2,
+     "label": "委托",
+     "type": "用农产品付律师费",
+     "kind": "neutral"
+    },
+    {
+     "at": 15,
+     "label": "暴徒",
+     "type": "被孩子一句话说退",
+     "kind": "neutral"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "atticus",
+   "to": "dubose",
+   "phases": [
+    {
+     "at": 1,
+     "label": "邻里",
+     "type": "常去照看",
+     "kind": "friend"
+    },
+    {
+     "at": 11,
+     "label": "敬重",
+     "type": "她戒掉了吗啡",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "jem",
+   "to": "dubose",
+   "phases": [
+    {
+     "at": 11,
+     "label": "冲突",
+     "type": "念书给她听",
+     "kind": "neutral"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "stephanie",
+   "to": "scout",
+   "phases": [
+    {
+     "at": 1,
+     "label": "街坊",
+     "type": "爱传闲话",
+     "kind": "neutral"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "underwood",
+   "to": "atticus",
+   "phases": [
+    {
+     "at": 25,
+     "label": "报馆",
+     "type": "社论里替汤姆说话",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "atticus",
+   "to": "boo",
+   "phases": [
+    {
+     "at": 28,
+     "label": "邻里",
+     "type": "终于当面道谢",
+     "kind": "friend"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "avery",
+   "to": "scout",
+   "phases": [
+    {
+     "at": 6,
+     "label": "邻里",
+     "type": "看热闹的老头",
+     "kind": "neutral"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "from": "burris",
+   "to": "scout",
+   "phases": [
+    {
+     "at": 3,
+     "label": "同学",
+     "type": "开学第一天就散了",
+     "kind": "neutral"
+    }
+   ],
+   "note": ""
+  }
+ ]
+}

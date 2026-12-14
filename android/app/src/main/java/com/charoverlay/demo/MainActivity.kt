@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -12,6 +13,7 @@ import android.text.TextUtils
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -203,8 +205,10 @@ class MainActivity : AppCompatActivity() {
         btnUpdate.text = "正在检查…"
 
         Thread {
-            val cur = runCatching { BookStore.load(ctx).version }.getOrDefault(1)
-            val outcome = runCatching { UpdateChecker.check(ctx, cur) }
+            val b = runCatching { BookStore.load(ctx) }.getOrNull()
+            val cur = b?.version ?: 1
+            val bookId = b?.id ?: BookStore.DEFAULT_ID
+            val outcome = runCatching { UpdateChecker.check(ctx, bookId, cur) }
             runOnUiThread {
                 btnUpdate.isEnabled = true
                 btnUpdate.text = "检查更新"
@@ -289,12 +293,19 @@ class MainActivity : AppCompatActivity() {
     // ------------------------------------------------------------ 展示
 
     private fun refreshData() {
+        renderBooks()
         runCatching {
             val b = BookStore.load(this)
             val src = BookStore.sourceLabel(this)
             dataText.text =
                 "《${b.title}》v${b.version} · ${b.chapters.size} 章 · " +
                     "${b.characters.size} 人 · ${b.relations.size} 条关系\n" +
+                    (
+                        listOfNotNull(
+                            b.author.takeIf { it.isNotBlank() }?.let { "$it 著" },
+                            b.translator.takeIf { it.isNotBlank() }?.let { "$it 译" }
+                        ).joinToString(" · ").takeIf { it.isNotBlank() }?.plus("\n") ?: ""
+                    ) +
                     "数据来源：$src" +
                     (if (b.updatedAt.isNotBlank()) " · ${b.updatedAt}" else "")
             btnReset.visibility = if (BookStore.isImported(this)) Button.VISIBLE else Button.GONE
@@ -307,6 +318,66 @@ class MainActivity : AppCompatActivity() {
             dataText.text = "数据读取失败：${it.message}"
         }
     }
+
+    /** 书库列表：点一下切换当前在读的书，章节进度各存各的 */
+    private fun renderBooks() {
+        val box = findViewById<LinearLayout>(R.id.bookList)
+        box.removeAllViews()
+        val cur = runCatching { BookStore.currentId(this) }.getOrDefault(BookStore.DEFAULT_ID)
+        val books = runCatching { BookStore.list(this) }.getOrDefault(emptyList())
+        val pad = (14 * resources.displayMetrics.density).toInt()
+        val gap = (8 * resources.displayMetrics.density).toInt()
+
+        if (books.isEmpty()) {
+            box.addView(TextView(this).apply {
+                text = "书库里还没有书。"
+                setTextColor(0xFF6B6257.toInt())
+                textSize = 14f
+            })
+            return
+        }
+
+        for (b in books) {
+            val on = b.id == cur
+            val row = TextView(this).apply {
+                text = buildString {
+                    append("《").append(b.title).append("》")
+                    if (b.author.isNotBlank()) append(" · ").append(b.author).append(" 著")
+                    if (b.translator.isNotBlank()) append(" · ").append(b.translator).append(" 译")
+                    if (b.imported) append("  ·  已导入")
+                    append("\n")
+                    append("${b.chapters} 章 · ${b.characters} 人 · ${b.relations} 条关系")
+                }
+                setTextColor(if (on) 0xFFF6F1E7.toInt() else 0xFF1F1C18.toInt())
+                textSize = 14f
+                setLineSpacing(0f, 1.3f)
+                setPadding(pad, pad, pad, pad)
+                background = if (on) roundRect(0xFF1F1C18.toInt(), null)
+                else roundRect(0xFFFDFBF6.toInt(), 0xFFE4DCCD.toInt())
+                isClickable = true
+                setOnClickListener {
+                    if (on) return@setOnClickListener
+                    BookStore.setCurrent(this@MainActivity, b.id)
+                    toast("已切到《${b.title}》")
+                    refreshData()
+                }
+            }
+            box.addView(
+                row,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = gap }
+            )
+        }
+    }
+
+    private fun roundRect(fill: Int, stroke: Int?): GradientDrawable =
+        GradientDrawable().apply {
+            cornerRadius = 14 * resources.displayMetrics.density
+            setColor(fill)
+            if (stroke != null) setStroke(1, stroke)
+        }
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 }

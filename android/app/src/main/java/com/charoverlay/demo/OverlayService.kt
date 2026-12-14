@@ -64,7 +64,7 @@ class OverlayService : AccessibilityService() {
         instance = this
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         book = runCatching { BookStore.load(this) }.getOrNull()
-        chapter = getSharedPreferences(PREFS, MODE_PRIVATE).getInt("chapter", 1)
+        chapter = loadChapter()
         Diag.log(this, "服务已连接（无障碍开启/重启）")
         // 每次启动都写一次，供主界面兜底状态判断
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
@@ -266,11 +266,14 @@ class OverlayService : AccessibilityService() {
 
     private fun handleOcr(r: OcrResult?, bw: Int, bh: Int) {
         // 每次识别都取一次，导入新版数据包后不用重启服务
-        book = runCatching { BookStore.load(this) }.getOrNull() ?: book
-        val b = book ?: run {
-            showMessage("数据没加载", "去系统设置里把无障碍服务关掉再打开一次。")
+        val b = runCatching { BookStore.load(this) }.getOrNull() ?: run {
+            showMessage("书籍数据读取失败", "请换一本书，或在读书伴侣里重新导入这本书的人物数据。", "切换书籍") { showBookPicker() }
             return
         }
+        val changedBook = book?.id != b.id
+        book = b
+        if (changedBook) chapter = loadChapter()
+        if (b.chapters.none { it.index == chapter }) chapter = b.chapters.firstOrNull()?.index ?: 1
         if (r == null) {
             showMessage("识别失败", "这一屏没能跑通文字识别。")
             return
@@ -280,23 +283,93 @@ class OverlayService : AccessibilityService() {
             return
         }
 
-        val detected = detectChapter(r.text)
-        if (detected != null && detected != chapter) {
-            chapter = detected
-            saveChapter()
-        }
-
-        val dict = b.characters.filter { it.revealAt <= chapter }.map { it.id to it.names }
+        val pageChapter = detectChapter(r.text)?.takeIf { n -> b.chapters.any { it.index == n } } ?: chapter
+        val dict = b.characters.filter { it.revealAt <= pageChapter }.map { it.id to it.names }
         val hits = Matcher.find(r.text, dict)
         if (hits.isEmpty()) {
-            showMessage(
-                "认出了字，但这页没有人物",
-                "现在按「${b.chapterTitle(chapter)}」算。如果章节认错了，可以手动改。",
-                "改章节"
-            ) { showChapterPickerDirect() }
+            // 没有匹配到当前书时，不把别的书的页码写入本书进度。
+            val outsideRange = b.characters.any { c ->
+                c.revealAt > pageChapter && c.names.any { it.isNotBlank() && it in r.text }
+            }
+            val suggestion = if (outsideRange) null else Matcher.suggestBook(r.text,
+                BookStore.list(this).asSequence().filter { it.id != b.id }
+                    .mapNotNull { runCatching { BookStore.load(this, it.id) }.getOrNull() })
+            showNoCharacterMatch(b, pageChapter, outsideRange, suggestion)
             return
         }
+        if (pageChapter != chapter) {
+            chapter = pageChapter
+            saveChapter()
+        }
         showResult(b, r, hits, bw, bh)
+    }
+
+    private fun showNoCharacterMatch(b: Book, pageChapter: Int, outsideRange: Boolean, suggestion: Book?) {
+        val host = FrameLayout(this).apply {
+            setBackgroundColor(0x66000000)
+            setOnClickListener { closeStage() }
+        }
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            isClickable = true
+            background = roundBg(CARD, 18f)
+            setPadding(dp(22), dp(20), dp(22), dp(18))
+        }
+        card.addView(TextView(this).apply {
+            text = when {
+                suggestion != null -> "可能选错了书"
+                outsideRange -> "请核对阅读章节"
+                else -> "这页暂时没匹配到人物"
+            }
+            setTextColor(INK)
+            textSize = 17f
+            setTypeface(null, Typeface.BOLD)
+        })
+        card.addView(TextView(this).apply {
+            text = "本次使用《${b.title}》 · ${b.chapterTitle(pageChapter)}\n\n" + when {
+                suggestion != null -> "这页的人名与《${suggestion.title}》相符。切换后，再点一次悬浮球查人。"
+                outsideRange -> "本书收录了这页的人名，但当前章节还没有显示。请核对书名和章节。"
+                else -> "请先核对书名和章节。这页可能没写出人名。如果有，人物库可能漏收了这个人，或译名、别名与正文不同。"
+            }
+            setTextColor(MUTED)
+            textSize = 13f
+            setLineSpacing(dp(4).toFloat(), 1f)
+        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(8) })
+
+        fun action(label: String, onClick: () -> Unit): TextView = TextView(this).apply {
+            text = label
+            setTextColor(INK)
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(11), dp(8), dp(11))
+            background = roundBg(0x00FFFFFF, 12f, LINE)
+            isClickable = true
+            setOnClickListener { onClick() }
+        }
+        if (suggestion != null) {
+            card.addView(action("切换到《${suggestion.title}》") {
+                switchBook(suggestion.id)
+                closeStage()
+            }.apply {
+                setTextColor(PAPER)
+                background = roundBg(0xFF235F50.toInt(), 12f)
+            }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(14) })
+        }
+        card.addView(action(if (suggestion == null) "切换书籍" else "选择其他书籍") { showBookPicker() },
+            LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(14) })
+        card.addView(action("改章节") { showChapterPickerDirect() },
+            LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(8) })
+        card.addView(action("知道了") { closeStage() }.apply {
+            setTextColor(PAPER)
+            background = roundBg(INK, 12f)
+        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(8) })
+
+        val scroll = ScrollView(this).apply { addView(card, FrameLayout.LayoutParams(MATCH, WRAP)) }
+        host.addView(scroll, FrameLayout.LayoutParams(MATCH, WRAP).apply {
+            gravity = Gravity.CENTER
+            setMargins(dp(24), insetTop() + dp(8), dp(24), insetBottom() + dp(8))
+        })
+        openStage(host)
     }
 
     private fun detectChapter(text: String): Int? {
@@ -419,25 +492,27 @@ class OverlayService : AccessibilityService() {
             gravity = Gravity.CENTER
         }
         val graphBtn = TextView(this).apply {
-            text = "本章关系图 →"
+            text = "关系图 →"
             setTextColor(INK)
             textSize = 13f
             gravity = Gravity.CENTER
             setPadding(0, dp(10), 0, dp(2))
             setTypeface(null, Typeface.BOLD)
-            setOnClickListener { openGraph(host, b, uniq.keys.firstOrNull(), false) }
+            setOnClickListener { openGraph(host, b) }
         }
-        val allBtn = TextView(this).apply {
-            text = "全书人物 →"
+        val bookBtn = TextView(this).apply {
+            text = "换书 · 《${b.title}》"
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
             setTextColor(INK)
             textSize = 13f
             gravity = Gravity.CENTER
             setPadding(0, dp(10), 0, dp(2))
             setTypeface(null, Typeface.BOLD)
-            setOnClickListener { openGraph(host, b, uniq.keys.firstOrNull(), true) }
+            setOnClickListener { showBookPicker() }
         }
         btnRow.addView(graphBtn, LinearLayout.LayoutParams(0, WRAP, 1f))
-        btnRow.addView(allBtn, LinearLayout.LayoutParams(0, WRAP, 1f))
+        btnRow.addView(bookBtn, LinearLayout.LayoutParams(0, WRAP, 2f))
         bar.addView(btnRow, LinearLayout.LayoutParams(MATCH, WRAP))
 
         val hint = TextView(this).apply {
@@ -462,7 +537,6 @@ class OverlayService : AccessibilityService() {
             gravity = Gravity.CENTER
             setPadding(dp(12), dp(6), dp(12), dp(6))
             background = roundBg(CARD, 14f, LINE)
-            elevation = dp(6).toFloat()
             setOnClickListener { closeStage() }
         }, FrameLayout.LayoutParams(WRAP, WRAP).apply {
             gravity = Gravity.TOP or Gravity.END
@@ -474,8 +548,9 @@ class OverlayService : AccessibilityService() {
 
     // ---------------------------------------------------------------- 人物卡片
 
-    private fun showCard(host: FrameLayout, b: Book, id: String) {
+    private fun showCard(host: FrameLayout, b: Book, id: String, graphChapter: Int? = null) {
         val c = b.char(id) ?: return
+        val atChapter = graphChapter ?: chapter
 
         val scrim = FrameLayout(this).apply {
             setBackgroundColor(0x99000000.toInt())
@@ -531,19 +606,19 @@ class OverlayService : AccessibilityService() {
         inner.addView(divider(), LinearLayout.LayoutParams(MATCH, 1).apply { topMargin = dp(14) })
 
         inner.addView(TextView(this).apply {
-            text = "到${b.chapterTitle(chapter)}为止"
+            text = "到${b.chapterTitle(atChapter)}为止"
             setTextColor(MUTED)
             textSize = 11f
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(12) })
 
         inner.addView(TextView(this).apply {
-            text = b.summaryAt(id, chapter)
+            text = b.summaryAt(id, atChapter)
             setTextColor(0xFF3B3730.toInt())
             textSize = 14f
             setLineSpacing(dp(4).toFloat(), 1f)
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(4) })
 
-        val rels = b.relationsOf(id, chapter)
+        val rels = b.relationsOf(id, atChapter)
         if (rels.isNotEmpty()) {
             inner.addView(TextView(this).apply {
                 text = "关系"
@@ -553,7 +628,8 @@ class OverlayService : AccessibilityService() {
 
             for (r in rels) {
                 val other = b.char(r.other(id)) ?: continue
-                val p = r.at(chapter) ?: continue
+                if (other.revealAt > atChapter) continue
+                val p = r.at(atChapter) ?: continue
                 val row = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
@@ -582,7 +658,7 @@ class OverlayService : AccessibilityService() {
                 })
                 row.setOnClickListener {
                     host.removeView(scrim)
-                    showCard(host, b, other.id)
+                    showCard(host, b, other.id, graphChapter)
                 }
                 inner.addView(row, LinearLayout.LayoutParams(MATCH, WRAP))
             }
@@ -592,7 +668,7 @@ class OverlayService : AccessibilityService() {
         val btns = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
-        btns.addView(TextView(this).apply {
+        if (graphChapter == null) btns.addView(TextView(this).apply {
             text = "关系图"
             setTextColor(INK)
             textSize = 14f
@@ -601,12 +677,12 @@ class OverlayService : AccessibilityService() {
             background = roundBg(0x00FFFFFF, 12f, LINE)
             setOnClickListener {
                 host.removeView(scrim)
-                openGraph(host, b, id, false)
+                openGraph(host, b, id)
             }
         }, LinearLayout.LayoutParams(0, WRAP, 1f).apply { rightMargin = dp(6) })
 
         btns.addView(TextView(this).apply {
-            text = "关闭"
+            text = if (graphChapter == null) "关闭" else "返回关系图"
             setTextColor(PAPER)
             textSize = 14f
             gravity = Gravity.CENTER
@@ -632,31 +708,69 @@ class OverlayService : AccessibilityService() {
 
     // ---------------------------------------------------------------- 关系图
 
-    private fun openGraph(host: FrameLayout, b: Book, focus: String?, all: Boolean) {
-        val panel = FrameLayout(this).apply { setBackgroundColor(PAPER) }
-
-        val ch = if (all) 99 else chapter
-        val list = b.characters.filter { it.revealAt <= ch }
+    private fun openGraph(host: FrameLayout, b: Book, focus: String? = null) {
+        val screen = FrameLayout(this).apply {
+            setBackgroundColor(PAPER)
+            isClickable = true
+        }
+        val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        screen.addView(column, FrameLayout.LayoutParams(MATCH, MATCH))
+        // 画布、关系卡和边缘小签共用坐标系，裁剪在上下工具栏之间。
+        val panel = FrameLayout(this)
+        val readingChapter = chapter
+        var cutoffChapter = readingChapter
+        val list = b.characters.filter { it.revealAt <= cutoffChapter }
         val gv = GraphView(this)
-        gv.setData(b, list, ch, focus)
-        gv.onPick = { id -> showCard(host, b, id) }
+        gv.setData(b, list, cutoffChapter, focus)
+        gv.onPick = { id -> showCard(screen, b, id, cutoffChapter) }
         panel.addView(gv, FrameLayout.LayoutParams(MATCH, MATCH))
 
-        // 顶部
+        // 两行顶栏：退出按钮与缩放按钮分开布局，避免屏宽较窄时重叠。
         val head = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), insetTop() + dp(6), dp(14), dp(4))
+        }
+        val titleRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(20), insetTop() + dp(10), dp(20), dp(8))
         }
-        head.addView(TextView(this).apply {
-            text =
-                if (all) "全书人物 · ${list.size} 人"
-                else "关系图 · ${b.chapterTitle(chapter)}"
+        val cutoffButton = TextView(this).apply {
+            text = "截至第 ${cutoffChapter} 章 ▾"
             setTextColor(INK)
-            textSize = 15f
+            textSize = 14f
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
             setTypeface(null, Typeface.BOLD)
+            setPadding(0, dp(8), dp(10), dp(8))
+        }
+        titleRow.addView(cutoffButton, LinearLayout.LayoutParams(0, dp(48), 1f))
+        val currentButton = TextView(this).apply {
+            text = "回到在读第 $readingChapter 章"
+            textSize = 12f
+            setTextColor(0xFF235F50.toInt())
+            gravity = Gravity.CENTER
+            visibility = View.GONE
+        }
+        titleRow.addView(currentButton, LinearLayout.LayoutParams(WRAP, dp(48)))
+        titleRow.addView(TextView(this).apply {
+            text = "✕"
+            contentDescription = "关闭关系图"
+            setTextColor(MUTED)
+            textSize = 18f
+            gravity = Gravity.CENTER
+            setOnClickListener { host.removeView(screen) }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        head.addView(titleRow, LinearLayout.LayoutParams(MATCH, WRAP))
+        val controlRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        controlRow.addView(TextView(this).apply {
+            text = "《${b.title}》"
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setTextColor(MUTED)
+            textSize = 11f
         }, LinearLayout.LayoutParams(0, WRAP, 1f))
 
         fun zoomBtn(txt: String, fs: Float, onClick: () -> Unit): TextView =
@@ -665,7 +779,7 @@ class OverlayService : AccessibilityService() {
                 setTextColor(INK)
                 textSize = fs
                 gravity = Gravity.CENTER
-                setPadding(dp(9), dp(4), dp(9), dp(4))
+                maxLines = 1
                 setOnClickListener { onClick() }
             }
         val pct = TextView(this).apply {
@@ -677,22 +791,13 @@ class OverlayService : AccessibilityService() {
             setOnClickListener { gv.resetZoom() }
         }
         gv.onZoomChanged = { pct.text = "${gv.zoomPercent()}%" }
-        head.addView(zoomBtn("−", 20f) { gv.zoomOut() }, LinearLayout.LayoutParams(WRAP, WRAP))
-        head.addView(pct, LinearLayout.LayoutParams(WRAP, WRAP))
-        head.addView(zoomBtn("＋", 17f) { gv.zoomIn() }, LinearLayout.LayoutParams(WRAP, WRAP))
-        head.addView(zoomBtn("复位", 12f) { gv.resetZoom() }, LinearLayout.LayoutParams(WRAP, WRAP))
-
-        head.addView(TextView(this).apply {
-            text = "✕"
-            setTextColor(MUTED)
-            textSize = 18f
-            gravity = Gravity.CENTER
-            setPadding(dp(10), dp(2), dp(10), dp(6))
-            setOnClickListener { host.removeView(panel) }
-        })
-        panel.addView(head, FrameLayout.LayoutParams(MATCH, WRAP).apply {
-            gravity = Gravity.TOP
-        })
+        controlRow.addView(zoomBtn("−", 20f) { gv.zoomOut() }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        controlRow.addView(pct, LinearLayout.LayoutParams(WRAP, dp(48)))
+        controlRow.addView(zoomBtn("＋", 17f) { gv.zoomIn() }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        controlRow.addView(zoomBtn("复位", 12f) { gv.resetZoom() }, LinearLayout.LayoutParams(dp(58), dp(48)))
+        head.addView(controlRow, LinearLayout.LayoutParams(MATCH, WRAP))
+        column.addView(head, LinearLayout.LayoutParams(MATCH, WRAP))
+        column.addView(panel, LinearLayout.LayoutParams(MATCH, 0, 1f))
 
         // 底部图例
         val legend = LinearLayout(this).apply {
@@ -715,16 +820,31 @@ class OverlayService : AccessibilityService() {
                 textSize = 10f
             }, LinearLayout.LayoutParams(WRAP, WRAP).apply { rightMargin = dp(10) })
         }
-        if (all) {
-            legend.addView(TextView(this).apply {
-                text = "点关系标签看是谁 · 点人物看关系"
-                setTextColor(0xFFA09484.toInt())
-                textSize = 10f
-            })
+        val counts = TextView(this).apply {
+            setTextColor(MUTED)
+            textSize = 10f
         }
-        panel.addView(legend, FrameLayout.LayoutParams(MATCH, WRAP).apply {
-            gravity = Gravity.BOTTOM
-        })
+        legend.addView(counts)
+        column.addView(legend, LinearLayout.LayoutParams(MATCH, WRAP))
+        fun updateCounts(visible: List<Character>) {
+            val ids = visible.map { it.id }.toSet()
+            val total = b.relations.count { it.from in ids && it.to in ids && it.at(cutoffChapter) != null }
+            counts.text = "${ids.size} 人 · $total 条关系"
+        }
+        updateCounts(list)
+        fun selectChapter(selected: Int) {
+            if (selected == cutoffChapter) return
+            cutoffChapter = selected
+            val visible = b.characters.filter { it.revealAt <= cutoffChapter }
+            gv.setData(b, visible, cutoffChapter, null)
+            updateCounts(visible)
+            cutoffButton.text = "截至第 $cutoffChapter 章 ▾"
+            currentButton.visibility = if (selected == readingChapter) View.GONE else View.VISIBLE
+        }
+        currentButton.setOnClickListener { selectChapter(readingChapter) }
+        cutoffButton.setOnClickListener {
+            showGraphChapterPicker(screen, b, cutoffChapter, ::selectChapter)
+        }
 
         // ──────────────────────────────────────────────────────────────
         // 点关系标签 → 弹「关系卡」。端点即使在屏外，也一眼看清是谁和谁。
@@ -785,9 +905,12 @@ class OverlayService : AccessibilityService() {
                 val kc = kindColor(g.kind)
                 val a = b.char(g.from)
                 val bb = b.char(g.to)
-                val note = b.relations.firstOrNull {
+                // 全书备注可能包含后续情节，末章之前只用当前阶段的说明。
+                val relation = b.relations.firstOrNull {
                     (it.from == g.from && it.to == g.to) || (it.from == g.to && it.to == g.from)
-                }?.note ?: ""
+                }
+                val note = if (cutoffChapter == b.chapters.lastOrNull()?.index) relation?.note.orEmpty()
+                    else relation?.at(cutoffChapter)?.type.orEmpty()
 
                 relCard.removeAllViews()
                 relCard.background = roundBg(CARD, 16f, LINE)
@@ -850,7 +973,7 @@ class OverlayService : AccessibilityService() {
                         isClickable = true
                         setOnClickListener {
                             gv.clearFocusExternally()
-                            showCard(host, b, id)
+                            showCard(screen, b, id, cutoffChapter)
                         }
                     }
                 acts.addView(actBtn("看 ${a?.short ?: a?.name ?: g.from}", false, g.from),
@@ -932,17 +1055,179 @@ class OverlayService : AccessibilityService() {
             } else chipBot.visibility = View.GONE
         }
 
-        gv.onFocus = { g -> panel.post { placeCardAndChips(g) } }
+        gv.onFocus = { g -> placeCardAndChips(g) }
         gv.onClearFocus = { hideCardChips() }
 
-        host.addView(panel, FrameLayout.LayoutParams(MATCH, MATCH))
-        gv.post {
-            gv.setInsets(
-                insetTop() + dp(50).toFloat(),
-                dp(52) + insetBottom().toFloat()
-            )
-            gv.setData(b, list, ch, focus)
+        host.addView(screen, FrameLayout.LayoutParams(MATCH, MATCH))
+    }
+
+    /** 关系图专用截止章节选择器：以独立遮罩叠在图谱上，不改阅读进度。 */
+    private fun showGraphChapterPicker(
+        graphPanel: FrameLayout,
+        b: Book,
+        selectedChapter: Int,
+        onPick: (Int) -> Unit
+    ) {
+        val scrim = FrameLayout(this).apply {
+            setBackgroundColor(0x66000000)
+            isClickable = true
         }
+        val sheet = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            isClickable = true
+            background = roundBg(CARD, 24f)
+            setPadding(dp(20), dp(14), dp(20), dp(20))
+        }
+        val grip = View(this).apply {
+            background = roundBg(0xFFE3E3D9.toInt(), 8f)
+        }
+        sheet.addView(grip, LinearLayout.LayoutParams(dp(48), dp(5)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(14)
+        })
+        val title = TextView(this).apply {
+            text = "关系图显示到哪一章？"
+            setTextColor(INK)
+            textSize = 20f
+            setTypeface(null, Typeface.BOLD)
+        }
+        val heading = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        heading.addView(title, LinearLayout.LayoutParams(0, WRAP, 1f))
+        heading.addView(TextView(this).apply {
+            text = "✕"
+            contentDescription = "返回关系图"
+            setTextColor(MUTED)
+            gravity = Gravity.CENTER
+            textSize = 18f
+            setOnClickListener { graphPanel.removeView(scrim) }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        sheet.addView(heading, LinearLayout.LayoutParams(MATCH, WRAP))
+        sheet.addView(TextView(this).apply {
+            text = "《${b.title}》 · 累计显示截至所选章节的人物和关系，不改变阅读进度。"
+            setTextColor(MUTED)
+            textSize = 14f
+            setLineSpacing(dp(3).toFloat(), 1f)
+        }, LinearLayout.LayoutParams(MATCH, WRAP).apply {
+            topMargin = dp(14); bottomMargin = dp(12)
+        })
+        val rows = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        var row: LinearLayout? = null
+        b.chapters.forEachIndexed { i, ch ->
+            if (i % 6 == 0) {
+                row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                rows.addView(row, LinearLayout.LayoutParams(MATCH, WRAP).apply {
+                    topMargin = dp(6)
+                })
+            }
+            val active = ch.index == selectedChapter
+            val button = TextView(this).apply {
+                text = ch.index.toString()
+                contentDescription = ch.title
+                isSelected = active
+                textSize = 16f
+                gravity = Gravity.CENTER
+                setTextColor(if (active) PAPER else INK)
+                background = roundBg(if (active) 0xFF235F50.toInt() else 0xFFF8F6EF.toInt(), 12f)
+                isClickable = true
+                setOnClickListener {
+                    graphPanel.removeView(scrim)
+                    onPick(ch.index)
+                }
+            }
+            row!!.addView(button, LinearLayout.LayoutParams(0, dp(54), 1f).apply {
+                leftMargin = dp(3); rightMargin = dp(3)
+            })
+        }
+        val remainder = b.chapters.size % 6
+        if (remainder != 0) {
+            repeat(6 - remainder) {
+                row?.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f).apply {
+                    leftMargin = dp(3); rightMargin = dp(3)
+                })
+            }
+        }
+        sheet.addView(rows, LinearLayout.LayoutParams(MATCH, WRAP))
+        val chapterScroll = ScrollView(this).apply {
+            background = roundBg(CARD, 24f)
+            clipToOutline = true
+            addView(sheet, FrameLayout.LayoutParams(MATCH, WRAP))
+        }
+        scrim.addView(chapterScroll, FrameLayout.LayoutParams(MATCH, WRAP).apply {
+            gravity = Gravity.BOTTOM
+            setMargins(dp(8), insetTop() + dp(64), dp(8), dp(8) + insetBottom())
+        })
+        scrim.setOnClickListener { graphPanel.removeView(scrim) }
+        graphPanel.addView(scrim, FrameLayout.LayoutParams(MATCH, MATCH))
+    }
+
+    // ---------------------------------------------------------------- 切换书籍
+
+    private fun showBookPicker() {
+        val host = FrameLayout(this).apply {
+            setBackgroundColor(0x33000000)
+            setOnClickListener { closeStage() }
+        }
+        openStage(host)
+
+        val scrim = FrameLayout(this).apply {
+            setBackgroundColor(0x99000000.toInt())
+            setOnClickListener { host.removeView(this) }
+        }
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundBg(CARD, 18f)
+            setPadding(dp(18), dp(16), dp(18), dp(18))
+        }
+        card.addView(TextView(this).apply {
+            text = "在读哪一本？"
+            setTextColor(INK)
+            textSize = 17f
+            setTypeface(null, Typeface.BOLD)
+        })
+        card.addView(TextView(this).apply {
+            text = "换书后，章节进度是各存各的。"
+            setTextColor(MUTED)
+            textSize = 12f
+        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(4) })
+
+        val books = runCatching { BookStore.list(this) }.getOrDefault(emptyList())
+        val curId = book?.id
+        for (info in books) {
+            val on = info.id == curId
+            card.addView(TextView(this).apply {
+                text = buildString {
+                    append("《").append(info.title).append("》")
+                    if (info.author.isNotBlank()) append(" · ").append(info.author).append(" 著")
+                    if (info.translator.isNotBlank()) append(" · ").append(info.translator).append(" 译")
+                }
+                setTextColor(if (on) PAPER else INK)
+                textSize = 15f
+                gravity = Gravity.CENTER
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                background = if (on) roundBg(INK, 12f) else roundBg(0x00FFFFFF, 12f, LINE)
+                isClickable = true
+                setOnClickListener {
+                    host.removeView(scrim)
+                    switchBook(info.id)
+                    closeStage()
+                }
+            }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(8) })
+        }
+        if (books.isEmpty()) {
+            card.addView(TextView(this).apply {
+                text = "书库里还没有书。"
+                setTextColor(MUTED)
+                textSize = 14f
+            }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(12) })
+        }
+
+        scrim.addView(card, FrameLayout.LayoutParams(MATCH, WRAP).apply {
+            gravity = Gravity.CENTER
+            setMargins(dp(20), 0, dp(20), 0)
+        })
+        host.addView(scrim, FrameLayout.LayoutParams(MATCH, MATCH))
     }
 
     // ---------------------------------------------------------------- 章节选择
@@ -1105,6 +1390,18 @@ class OverlayService : AccessibilityService() {
             textSize = 12f
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(4) })
 
+        val curTitle = book?.title ?: "—"
+        card.addView(TextView(this).apply {
+            text = "切换书籍（现在：《$curTitle》）"
+            setTextColor(INK)
+            textSize = 15f
+            gravity = Gravity.CENTER
+            setPadding(0, dp(12), 0, dp(12))
+            background = roundBg(0x00FFFFFF, 12f, LINE)
+            isClickable = true
+            setOnClickListener { showBookPicker() }
+        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(16) })
+
         card.addView(TextView(this).apply {
             text = "收起悬浮球（可用 App 重新打开）"
             setTextColor(INK)
@@ -1121,7 +1418,7 @@ class OverlayService : AccessibilityService() {
                     .putBoolean("ball_hidden", true).apply()
                 toast("已收起，回 App 里可以再打开")
             }
-        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(16) })
+        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(8) })
 
         card.addView(TextView(this).apply {
             text = "悬浮球回到默认位置"
@@ -1258,7 +1555,40 @@ class OverlayService : AccessibilityService() {
         }
     }
 
+    /** 章节进度按书各存各的；老版本只有一个全局 "chapter"，只对原来那本（围城）回退一次 */
+    private fun loadChapter(): Int {
+        val id = book?.id ?: return 1
+        val p = getSharedPreferences(PREFS, MODE_PRIVATE)
+        val v = p.getInt("chapter_$id", -1)
+        if (v > 0) return v
+        if (id == BookStore.DEFAULT_ID) {
+            val legacy = p.getInt("chapter", -1)
+            if (legacy > 0) return legacy
+        }
+        return 1
+    }
+
     private fun saveChapter() {
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("chapter", chapter).apply()
+        val id = book?.id ?: return
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("chapter_$id", chapter).apply()
+    }
+
+    /** 切书：只改当前书指针，重新加载数据和这本书自己的章节进度 */
+    private fun switchBook(id: String) {
+        val cur = book
+        if (cur?.id == id) {
+            toast("现在就在读《${cur.title}》")
+            return
+        }
+        val nb = runCatching { BookStore.load(this, id) }.getOrNull()
+        if (nb == null) {
+            toast("这本书的数据读不出来")
+            return
+        }
+        BookStore.setCurrent(this, id)
+        book = nb
+        chapter = loadChapter()
+        Diag.log(this, "切换书籍 -> ${nb.id}")
+        toast("已切到《${nb.title}》")
     }
 }

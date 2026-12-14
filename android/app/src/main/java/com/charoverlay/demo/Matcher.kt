@@ -11,6 +11,12 @@ object Matcher {
         val len: Int get() = end - start
     }
 
+    /** 只建议唯一匹配的候选书。一个短名、重复提及或同一人的多个别名不足以判定。 */
+    fun suggestBook(text: String, candidates: Sequence<Book>): Book? = candidates.filter { book ->
+        val hits = find(text, book.characters.map { it.id to it.names.filter { name -> name.length >= 2 } })
+        hits.any { it.len >= 3 } || hits.distinctBy { it.id }.size >= 2
+    }.singleOrNull()
+
     fun find(text: String, dict: List<Pair<String, List<String>>>): List<Hit> {
         if (text.isEmpty()) return emptyList()
         val cands = ArrayList<Hit>()

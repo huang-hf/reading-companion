@@ -186,16 +186,13 @@ class GraphView(context: Context) : View(context) {
     }
 
     fun setData(b: Book, list: List<Character>, ch: Int, focus: String?) {
+        clearFocusExternally()
         book = b
         chars = list
         chapter = ch
         focusId = focus
         focusPair = null
         build()
-        if (zoom == 1f) {
-            panX = 0f
-            panY = padTop
-        }
         clampPan()
         invalidate()
     }
@@ -205,6 +202,7 @@ class GraphView(context: Context) : View(context) {
     fun zoomOut() = zoomBy(0.8f)
 
     fun resetZoom() {
+        clearFocusExternally()
         zoom = 1f
         panX = 0f
         panY = padTop
@@ -243,6 +241,7 @@ class GraphView(context: Context) : View(context) {
         nodes.clear()
         edges.clear()
         bands.clear()
+        contentH = 0f
         val b = book ?: return
         if (width <= 0 || height <= 0 || chars.isEmpty()) return
 
@@ -565,9 +564,9 @@ class GraphView(context: Context) : View(context) {
     private var animGen = 0
 
     private fun cancelAnim() {
+        animGen++
         anim?.cancel()
         anim = null
-        animGen++
     }
 
     /** 点中一条关系：点亮两端，并尝试把「两端 + 标签」一起拉进视野。 */
@@ -672,6 +671,7 @@ class GraphView(context: Context) : View(context) {
             onDone?.invoke()
             return
         }
+        val generation = animGen
         anim = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 380
             interpolator = DecelerateInterpolator()
@@ -684,6 +684,8 @@ class GraphView(context: Context) : View(context) {
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: android.animation.Animator) {
+                    if (generation != animGen) return
+                    onZoomChanged?.invoke()
                     onDone?.invoke()
                 }
             })

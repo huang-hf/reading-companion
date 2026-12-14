@@ -98,7 +98,8 @@ object UpdateChecker {
     }
 
     /** 探测清单；有新版就下载并校验。已经是最新返回 null。 */
-    fun check(ctx: Context, currentVersion: Int): Result? {        val srcs = sources(ctx)
+    fun check(ctx: Context, bookId: String, currentVersion: Int): Result? {
+        val srcs = sources(ctx)
         if (srcs.isEmpty()) throw Failure(listOf("配置" to "没有可用的更新源"))
 
         val started = System.currentTimeMillis()
@@ -110,7 +111,7 @@ object UpdateChecker {
             ecs.submit(Callable {
                 try {
                     val body = httpGet("${s.base}/index.json", 6000)
-                    Pair(s, parseManifest(String(body, Charsets.UTF_8)))
+                    Pair(s, parseManifest(String(body, Charsets.UTF_8), bookId))
                 } catch (t: Throwable) {
                     errors.add(s.label to (t.message ?: t.javaClass.simpleName))
                     throw t
@@ -170,12 +171,12 @@ object UpdateChecker {
         return text
     }
 
-    private fun parseManifest(text: String): Entry {
+    private fun parseManifest(text: String, bookId: String): Entry {
         val arr: JSONArray = JSONObject(text).optJSONArray("books")
             ?: throw IllegalStateException("清单格式不对")
         for (i in 0 until arr.length()) {
             val o = arr.getJSONObject(i)
-            if (o.optString("id") != BookStore.BOOK_ID) continue
+            if (o.optString("id") != bookId) continue
             return Entry(
                 id = o.getString("id"),
                 version = o.getInt("version"),
@@ -186,7 +187,7 @@ object UpdateChecker {
                 notes = o.optString("notes", "")
             )
         }
-        throw IllegalStateException("清单里没有《围城》")
+        throw IllegalStateException("清单里没有这本书（id=$bookId）")
     }
 
     private fun httpGet(url: String, timeoutMs: Int): ByteArray {
