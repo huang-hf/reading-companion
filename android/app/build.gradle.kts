@@ -36,4 +36,6 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     // bundled 版：模型直接打进 APK，国内无 GMS 也能用
     implementation("com.google.mlkit:text-recognition-chinese:16.0.0")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

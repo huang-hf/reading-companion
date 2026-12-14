@@ -206,23 +206,28 @@ class MainActivity : AppCompatActivity() {
 
         Thread {
             val b = runCatching { BookStore.load(ctx) }.getOrNull()
-            val cur = b?.version ?: 1
-            val bookId = b?.id ?: BookStore.DEFAULT_ID
-            val outcome = runCatching { UpdateChecker.check(ctx, bookId, cur) }
+            val outcome = runCatching { b?.let { UpdateChecker.check(ctx, it.id, it.version) } }
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 btnUpdate.isEnabled = true
                 btnUpdate.text = "检查更新"
+                if (b == null) {
+                    toast("读取当前书籍失败，请重新选择书籍后再试")
+                    return@runOnUiThread
+                }
+                if (BookStore.currentId(ctx) != b.id) return@runOnUiThread
                 outcome.onSuccess { r ->
-                    if (r == null) toast("已是最新版本 v$cur")
-                    else askToApply(r)
+                    if (r == null) toast("《${b.title}》人物数据已是最新版本 v${b.version}")
+                    else askToApply(b.title, r)
                 }.onFailure { e ->
-                    showFailure(e)
+                    if (e is UpdateChecker.Unpublished) toast("《${b.title}》暂未发布在线更新数据")
+                    else showFailure(e)
                 }
             }
         }.start()
     }
 
-    private fun askToApply(r: UpdateChecker.Result) {
+    private fun askToApply(title: String, r: UpdateChecker.Result) {
         val extra = buildString {
             if (r.entry.notes.isNotBlank()) append(r.entry.notes).append("\n\n")
             append("来源：${r.sourceLabel}")
@@ -230,10 +235,16 @@ class MainActivity : AppCompatActivity() {
             append(" · ${r.elapsedMs}ms")
         }
         AlertDialog.Builder(this)
-            .setTitle("有新版本 v${r.entry.version}")
+            .setTitle("《$title》人物数据有新版本 v${r.entry.version}")
             .setMessage(extra)
             .setPositiveButton("更新") { _, _ ->
-                runCatching { BookStore.importText(this, r.text) }
+                runCatching {
+                    val current = BookStore.load(this)
+                    check(current.id == r.entry.id && current.version < r.entry.version) {
+                        "当前书籍或数据版本已变更，请重新检查更新"
+                    }
+                    BookStore.importText(this, r.text)
+                }
                     .onSuccess { b ->
                         toast("已更新到「${b.title}」v${b.version} · ${b.characters.size} 人 · ${b.relations.size} 条关系")
                         refreshData()
@@ -248,8 +259,7 @@ class MainActivity : AppCompatActivity() {
         val msg = when (e) {
             is UpdateChecker.Failure ->
                 e.errors.joinToString("\n") { "· ${it.first}：${it.second}" } +
-                    "\n\n国内网络访问 GitHub 经常不通，可以到「设置更新源」里填镜像地址，" +
-                    "或者改用「从剪贴板导入」。"
+                    "\n\n请稍后重试，也可以从剪贴板导入数据包。"
             else -> e.message ?: e.javaClass.simpleName
         }
         AlertDialog.Builder(this)

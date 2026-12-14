@@ -1,13 +1,11 @@
 package com.charoverlay.demo
 
 import android.content.Context
-import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
-import java.util.Collections
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutorCompletionService
 import java.util.concurrent.Executors
@@ -17,7 +15,7 @@ import java.util.concurrent.TimeUnit
  * 联网更新书数据。
  *
  * 只在用户点「检查更新」时发请求；只访问下面这几个地址，别的什么都不发。
- * 多个源并行探测，谁先回谁算数 —— GitHub 在国内常年不通，串行会白等十几秒。
+ * 并行比较清单，优先从 jsDelivr 下载，慢时让备用源同时尝试。
  *
  * 清单格式（放在每个源的根目录，文件名 index.json）：
  * {
@@ -33,12 +31,10 @@ object UpdateChecker {
     // 数据托管仓库：GitHub 的 "用户名/仓库名"（jsDelivr / raw 都基于它拼地址）
     private const val REPO = "huang-hf/reading-companion"
 
-    // TODO 有对象存储之后填这里，例如
-    // "https://shuzhongren-data.oss-cn-hangzhou.aliyuncs.com"
-    private const val OSS_BASE = ""
-
-    // TODO 有 Gitee 镜像之后填，例如 "https://gitee.com/用户名/仓库名/raw/master/data"
-    private const val GITEE_BASE = ""
+    private const val MANIFEST_MS = 6000
+    private const val BACKUP_DELAY_MS = 1200L
+    private const val DOWNLOAD_MS = 12000
+    private val digestPattern = Regex("[0-9a-fA-F]{64}")
 
     private const val PREF = "update"
     private const val KEY_BASE = "custom_base"
@@ -65,6 +61,7 @@ object UpdateChecker {
     class Failure(val errors: List<Pair<String, String>>) : Exception(
         errors.joinToString("；") { "${it.first} ${it.second}" }
     )
+    class Unpublished : Exception("线上清单暂未收录这本书")
 
     fun customBase(ctx: Context): String =
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY_BASE, "") ?: ""
@@ -74,92 +71,101 @@ object UpdateChecker {
             .putString(KEY_BASE, base.trim()).apply()
     }
 
-    fun sources(ctx: Context): List<Source> {
-        val out = ArrayList<Source>()
+    internal val builtIns = listOf(
+        Source("jsDelivr", "https://cdn.jsdelivr.net/gh/$REPO@main/data"),
+        Source("GitHub Raw", "https://raw.githubusercontent.com/$REPO/main/data")
+    )
+
+    fun sources(ctx: Context): List<Source> = buildList {
         val custom = customBase(ctx).trimEnd('/')
-        if (custom.isNotEmpty()) out.add(Source("自定义", custom))
-        if (OSS_BASE.isNotEmpty()) out.add(Source("对象存储", OSS_BASE.trimEnd('/')))
-        if (REPO != "OWNER/REPO") {
-            out.add(
-                Source(
-                    "jsDelivr",
-                    "https://cdn.jsdelivr.net/gh/$REPO@main/data"
-                )
-            )
-            out.add(
-                Source(
-                    "GitHub",
-                    "https://raw.githubusercontent.com/$REPO/main/data"
-                )
-            )
-        }
-        if (GITEE_BASE.isNotEmpty()) out.add(Source("Gitee", GITEE_BASE.trimEnd('/')))
-        return out
-    }
+        if (custom.isNotEmpty()) add(Source("自定义", custom))
+        addAll(builtIns)
+    }.distinctBy { it.base }
 
     /** 探测清单；有新版就下载并校验。已经是最新返回 null。 */
-    fun check(ctx: Context, bookId: String, currentVersion: Int): Result? {
-        val srcs = sources(ctx)
+    fun check(ctx: Context, bookId: String, currentVersion: Int): Result? =
+        check(sources(ctx), bookId, currentVersion)
+
+    internal fun check(
+        srcs: List<Source>, bookId: String, currentVersion: Int,
+        get: (String, Int) -> ByteArray = ::httpGet
+    ): Result? {
         if (srcs.isEmpty()) throw Failure(listOf("配置" to "没有可用的更新源"))
 
-        val started = System.currentTimeMillis()
-        val pool = Executors.newFixedThreadPool(srcs.size)
-        val ecs = ExecutorCompletionService<Pair<Source, Entry>>(pool)
-        val errors = Collections.synchronizedList(ArrayList<Pair<String, String>>())
-
-        for (s in srcs) {
-            ecs.submit(Callable {
-                try {
-                    val body = httpGet("${s.base}/index.json", 6000)
-                    Pair(s, parseManifest(String(body, Charsets.UTF_8), bookId))
-                } catch (t: Throwable) {
-                    errors.add(s.label to (t.message ?: t.javaClass.simpleName))
-                    throw t
-                }
-            })
+        val started = nowMs()
+        val manifests = collect(srcs, MANIFEST_MS) { source ->
+            val body = get("${source.base}/index.json", MANIFEST_MS)
+            parseManifest(body.toString(Charsets.UTF_8), bookId)
         }
-
-        var hit: Pair<Source, Entry>? = null
-        val deadline = System.currentTimeMillis() + 9000
-        while (System.currentTimeMillis() < deadline) {
-            if (errors.size == srcs.size) break
-            val f = ecs.poll(400, TimeUnit.MILLISECONDS) ?: continue
-            val got = runCatching { f.get() }.getOrNull()
-            if (got != null) {
-                hit = got
-                break
-            }
-        }
-        pool.shutdownNow()
-
-        val (src, entry) = hit ?: throw Failure(errors.toList())
+        // 按配置顺序打破同版本平局，避免最快的旧缓存决定版本。
+        val entry = srcs.mapNotNull { manifests[it] }.maxByOrNull { it.version }
+            ?: throw Unpublished()
         if (entry.version <= currentVersion) return null
 
-        // 先试刚探通的那个源，失败再按顺序试别的
-        val order = listOf(src) + srcs.filter { it.base != src.base }
-        var lastErr: Pair<String, String>? = null
-        for (s in order) {
-            try {
-                val bytes = httpGet("${s.base}/${entry.file}", 20000)
-                val sha = if (entry.sha256.isBlank()) "" else sha256(bytes)
-                if (entry.sha256.isNotBlank() && !sha.equals(entry.sha256, ignoreCase = true)) {
-                    throw IOException("校验不通过（下载到 ${bytes.size} 字节）")
-                }
-                return Result(
-                    s.label, entry, String(bytes, Charsets.UTF_8),
-                    System.currentTimeMillis() - started
-                )
-            } catch (t: Throwable) {
-                lastErr = s.label to (t.message ?: t.javaClass.simpleName)
+        val downloads = collect(srcs, DOWNLOAD_MS, BACKUP_DELAY_MS) { source ->
+            val bytes = get("${source.base}/${entry.file}", DOWNLOAD_MS)
+            if ((entry.bytes > 0 && bytes.size.toLong() != entry.bytes) ||
+                !sha256(bytes).equals(entry.sha256, ignoreCase = true)) {
+                throw IOException("数据包校验失败")
             }
+            Result(source.label, entry, bytes.toString(Charsets.UTF_8), nowMs() - started)
         }
-        throw Failure(listOfNotNull(lastErr))
+        return downloads.values.first()
+    }
+
+    private fun nowMs() = TimeUnit.NANOSECONDS.toMillis(System.nanoTime())
+
+    /** 清单并发收集。下载延迟启动备用源，任意一份校验成功就返回。 */
+    private fun <T> collect(
+        sources: List<Source>, timeoutMs: Int, backupDelay: Long = 0,
+        fetch: (Source) -> T
+    ): Map<Source, T> {
+        val pool = Executors.newFixedThreadPool(sources.size)
+        val queue = ExecutorCompletionService<Pair<Source, kotlin.Result<T>>>(pool)
+        val results = mutableMapOf<Source, T>()
+        val errors = mutableListOf<Pair<String, String>>()
+        val pending = sources.toMutableSet()
+        var deadline = nowMs() + timeoutMs
+        var next = 0
+        fun launch() {
+            val source = sources[next++]
+            queue.submit(Callable { source to runCatching { fetch(source) } })
+        }
+        try {
+            if (backupDelay == 0L) repeat(sources.size) { launch() } else launch()
+            while (pending.isNotEmpty()) {
+                val remaining = deadline - nowMs()
+                if (remaining <= 0) break
+                val wait = if (next < sources.size) minOf(backupDelay, remaining) else remaining
+                val done = queue.poll(wait, TimeUnit.MILLISECONDS)
+                if (done != null) {
+                    val (source, outcome) = done.get()
+                    pending.remove(source)
+                    outcome.onSuccess { value ->
+                        results[source] = value
+                        if (backupDelay > 0) return results
+                        // 首份有效记录后留两秒给另一个源。缺书时仍等完整窗口。
+                        if (value != null) deadline = minOf(deadline, nowMs() + 2000)
+                    }.onFailure { errors += source.label to (it.message ?: "请求失败") }
+                }
+                if (next < sources.size && nowMs() < deadline) launch()
+            }
+            pending.forEach { errors += it.label to "请求超时" }
+            if (results.values.none { it != null } && errors.isNotEmpty()) {
+                results.keys.forEach { errors += it.label to "清单暂未收录这本书" }
+                throw Failure(errors)
+            }
+            return results
+        } finally {
+            pool.shutdownNow()
+        }
     }
 
     // ------------------------------------------------------------ 内部
 
     /** 直接下载一段数据文本（用户粘贴的是网址时走这里） */
-    fun fetchDataText(url: String): String {        val bytes = try {
+    fun fetchDataText(url: String): String {
+        val bytes = try {
             httpGet(url, 20000)
         } catch (t: Throwable) {
             throw IllegalStateException("这个地址下载失败：${t.message ?: t.javaClass.simpleName}")
@@ -171,8 +177,8 @@ object UpdateChecker {
         return text
     }
 
-    private fun parseManifest(text: String, bookId: String): Entry {
-        val arr: JSONArray = JSONObject(text).optJSONArray("books")
+    private fun parseManifest(text: String, bookId: String): Entry? {
+        val arr = JSONObject(text).optJSONArray("books")
             ?: throw IllegalStateException("清单格式不对")
         for (i in 0 until arr.length()) {
             val o = arr.getJSONObject(i)
@@ -181,13 +187,15 @@ object UpdateChecker {
                 id = o.getString("id"),
                 version = o.getInt("version"),
                 file = o.getString("file"),
-                sha256 = o.optString("sha256", ""),
+                sha256 = o.optString("sha256", "").also {
+                    require(digestPattern.matches(it)) { "清单缺少有效的 SHA-256 校验值" }
+                },
                 bytes = o.optLong("bytes", 0),
                 updatedAt = o.optString("updatedAt", ""),
                 notes = o.optString("notes", "")
             )
         }
-        throw IllegalStateException("清单里没有这本书（id=$bookId）")
+        return null
     }
 
     private fun httpGet(url: String, timeoutMs: Int): ByteArray {

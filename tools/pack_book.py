@@ -17,6 +17,7 @@ import json
 import sys
 import argparse
 from datetime import date
+from pathlib import Path
 
 
 def die(msg):
@@ -94,6 +95,19 @@ def main():
     if empty:
         print(f"提醒：阶段 {sorted(empty)} 没有人", file=sys.stderr)
 
+    if a.index:
+        index = Path(a.index)
+        manifest = json.loads(index.read_text(encoding='utf-8')) if index.exists() else {'books': []}
+        books = manifest['books']
+        positions = {item['id']: i for i, item in enumerate(books)}
+        if len(positions) != len(books):
+            die('更新清单中书籍 id 重复')
+        pos = positions.get(b['id'])
+        if pos is not None and books[pos]['version'] > a.version:
+            die('发布版本不能低于清单中的版本')
+        if any(item['id'] != b['id'] and item.get('file') == Path(a.out).name for item in books):
+            die('输出文件名已被另一本书使用')
+
     with open(a.out, "w", encoding="utf-8") as f:
         if a.compress:
             import base64
@@ -123,8 +137,13 @@ def main():
             "updatedAt": b["updatedAt"],
             "notes": a.notes,
         }
-        with open(a.index, "w", encoding="utf-8") as f:
-            json.dump({"books": [entry]}, f, ensure_ascii=False, indent=1)
+        if pos is None:
+            books.append(entry)
+        else:
+            books[pos] = entry
+        tmp = index.with_suffix(index.suffix + '.tmp')
+        tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+        tmp.replace(index)
         print(f"✓ {a.index}（sha256 {entry['sha256'][:12]}…）")
 
 

@@ -8,6 +8,15 @@
    "bytes": 9037,
    "updatedAt": "2026-12-09",
    "notes": "补充 4 条关系（高松年×韩学愈、汪处厚×方鸿渐、赵辛楣×李梅亭、方鸿渐×张吉民）"
+  },
+  {
+   "id": "zhigeniao",
+   "version": 1,
+   "file": "zhigeniao-v1.szr.txt",
+   "sha256": "9a661fcf2c4479afefa8ffe75758f77628e2defe53483a06a6d72b3389ac105c",
+   "bytes": 9749,
+   "updatedAt": "2026-12-14",
+   "notes": "首次发布，含 31 章、30 位人物和 48 条关系"
   }
  ]
 }
